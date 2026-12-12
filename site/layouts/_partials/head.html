@@ -14,3 +14,8 @@
 <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">
 {{ end }}
 {{ if .Params.math }}{{ partial "math.html" . }}{{ end }}
+{{ if hugo.IsProduction }}
+<script defer src="https://api.pirsch.io/pa.js"
+    id="pianjs"
+    data-code="RPYvOZO7hOiN9jIfsIlGlo7Ldod3finr"></script>
+{{ end }}
