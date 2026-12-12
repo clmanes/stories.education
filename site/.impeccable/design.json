@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T23:51:31.749942+00:00",
+  "title": "Design System: stories.education",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(21.8% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Grey",
+        "canonical": "oklch(39.9% 0.008 75)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#605d59",
+          "#83807c",
+          "#a7a4a1",
+          "#cccac7",
+          "#f0eeec"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Column Red",
+        "canonical": "oklch(53.0% 0.207 22)",
+        "tonalRamp": [
+          "#250000",
+          "#4f0005",
+          "#7d0015",
+          "#ae0f28",
+          "#db3f48",
+          "#f77877",
+          "#ffaba7",
+          "#ffd8d4"
+        ]
+      },
+      "red-deep": {
+        "role": "primary",
+        "displayName": "Deep Column Red",
+        "canonical": "oklch(44.6% 0.173 22)",
+        "tonalRamp": [
+          "#220001",
+          "#49030c",
+          "#75161f",
+          "#a32b33",
+          "#cf5053",
+          "#eb817f",
+          "#ffb1ad",
+          "#ffdcd9"
+        ]
+      },
+      "box": {
+        "role": "neutral",
+        "displayName": "Proof Grey",
+        "canonical": "oklch(92.0% 0.014 85)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241f",
+          "#423f39",
+          "#615d55",
+          "#848077",
+          "#a8a49d",
+          "#cdcac4",
+          "#f0eeea"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule (ink)",
+        "canonical": "oklch(21.8% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(83.7% 0.018 85)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#26241e",
+          "#433f38",
+          "#625d54",
+          "#858075",
+          "#a8a49b",
+          "#cecac3",
+          "#f1eee9"
+        ]
+      },
+      "syntax-blue": {
+        "role": "syntax",
+        "displayName": "Press Blue",
+        "canonical": "oklch(40.4% 0.095 253)",
+        "tonalRamp": [
+          "#010b1b",
+          "#0e253e",
+          "#234164",
+          "#38608c",
+          "#5983b4",
+          "#85a8d1",
+          "#b2cdee",
+          "#dcf1ff"
+        ]
+      },
+      "syntax-green": {
+        "role": "syntax",
+        "displayName": "Press Green",
+        "canonical": "oklch(43.2% 0.095 142)",
+        "tonalRamp": [
+          "#030f02",
+          "#132a11",
+          "#294925",
+          "#416a3c",
+          "#628e5c",
+          "#8cb087",
+          "#b7d4b3",
+          "#e0f6dd"
+        ]
+      },
+      "syntax-comment": {
+        "role": "syntax",
+        "displayName": "Comment Grey",
+        "canonical": "oklch(46.9% 0.014 85)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262420",
+          "#423f3a",
+          "#615d56",
+          "#848078",
+          "#a7a49d",
+          "#cdcac5",
+          "#f0eeea"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Post and list titles only."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Masthead and colophon name."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Post titles in lists and related posts."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h2 section heads inside the prose."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "h3 inside the prose."
+      },
+      "standfirst-lead": {
+        "displayName": "Lead standfirst",
+        "purpose": "Home-page lead, italic, ink."
+      },
+      "standfirst": {
+        "displayName": "Standfirst",
+        "purpose": "Italic question under titles, ink grey."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text at a 45rem measure; 1.125rem below 40rem."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Italic figure captions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase nav links and table headers."
+      },
+      "label-strong": {
+        "displayName": "Label strong",
+        "purpose": "Uppercase red-deep captions on code boxes, challenge, related heading."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Byline, tags, pager, colophon."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks; 0.8rem on phones; inline code at 0.85em."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Copy button background and color change, 0.2s. Disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "copy-confirm",
+        "value": "2000ms",
+        "purpose": "How long the copy button holds its done state."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "max-width: 40rem"
+      },
+      {
+        "name": "margin-column",
+        "value": "min-width: 72rem"
+      }
+    ],
+    "borders": [
+      {
+        "name": "hairline",
+        "value": "1px solid #cfc9bd",
+        "purpose": "Soft dividers: tags, hr, table rows."
+      },
+      {
+        "name": "rule",
+        "value": "1px solid #1a1a1a",
+        "purpose": "Structural lines: prose opener, list entries, code box, margin figure."
+      },
+      {
+        "name": "rule-dashed",
+        "value": "1px dashed #1a1a1a",
+        "purpose": "Program output box only."
+      },
+      {
+        "name": "double",
+        "value": "4px double #1a1a1a",
+        "purpose": "Strongest breaks: masthead, related, colophon, challenge."
+      },
+      {
+        "name": "focus",
+        "value": "2px solid #c8102e, offset 3px",
+        "purpose": "Every focus-visible state."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Code Box (Prova tu)",
+      "kind": "custom",
+      "refersTo": "code-box",
+      "description": "Signature runnable-code box: ruled caption bar with copy action, warm grey ground, press-palette highlighting.",
+      "html": "<figure class=\"ds-code\"><figcaption><span>Prova tu · Julia</span><button type=\"button\" class=\"ds-copy\">Copia</button></figcaption><pre><code><span class=\"ds-c\"># Approssimare π</span>\n<span class=\"ds-k\">function</span> stima_pi(n)\n    dentro = count(_ -> rand()^2 + rand()^2 ≤ <span class=\"ds-m\">1</span>, <span class=\"ds-m\">1</span>:n)\n    <span class=\"ds-k\">return</span> <span class=\"ds-m\">4</span> * dentro / n\n<span class=\"ds-k\">end</span></code></pre></figure>",
+      "css": ".ds-code{margin:0;border:1px solid #1a1a1a;background:#e9e4da;color:#1a1a1a}.ds-code figcaption{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem 1rem;border-bottom:1px solid #1a1a1a;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9e0c24}.ds-code pre{margin:0;padding:1rem 1.1rem 1.1rem;overflow-x:auto;font-family:JuliaMono,ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.55}.ds-k{color:#9e0c24}.ds-m{color:#1d4a7a}.ds-c{color:#5e5a52;font-style:italic}.ds-copy{font:inherit;letter-spacing:.12em;text-transform:uppercase;color:#1a1a1a;background:#fff;border:1px solid #1a1a1a;border-radius:0;padding:.3rem .7rem;cursor:pointer;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s cubic-bezier(.16,1,.3,1)}.ds-copy:hover{background:#1a1a1a;color:#fff}.ds-copy:focus-visible{outline:2px solid #c8102e;outline-offset:3px}.ds-copy:active{background:#c8102e;border-color:#c8102e;color:#fff}"
+    },
+    {
+      "name": "Output Box (Risultato)",
+      "kind": "custom",
+      "refersTo": "code-output",
+      "description": "Program output: same frame on paper with dashed rules, all in ink grey, no copy action.",
+      "html": "<figure class=\"ds-out\"><figcaption>Risultato</figcaption><pre><code>3.141632</code></pre></figure>",
+      "css": ".ds-out{margin:0;border:1px dashed #1a1a1a;background:#fff}.ds-out figcaption{padding:.55rem 1rem;border-bottom:1px dashed #1a1a1a;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#4a4743}.ds-out pre{margin:0;padding:1rem 1.1rem 1.1rem;font-family:JuliaMono,ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;line-height:1.55;color:#4a4743}"
+    },
+    {
+      "name": "Copy Button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "The only button: square, ruled, ink fill on hover, red fill when copied.",
+      "html": "<button type=\"button\" class=\"ds-copy\">Copia</button> <button type=\"button\" class=\"ds-copy ds-copy--done\">Copiato</button>",
+      "css": ".ds-copy{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#1a1a1a;background:#fff;border:1px solid #1a1a1a;border-radius:0;padding:.3rem .7rem;cursor:pointer;transition:background-color .2s cubic-bezier(.16,1,.3,1),color .2s cubic-bezier(.16,1,.3,1)}.ds-copy:hover{background:#1a1a1a;color:#fff}.ds-copy:focus-visible{outline:2px solid #c8102e;outline-offset:3px}.ds-copy--done,.ds-copy--done:hover{background:#c8102e;border-color:#c8102e;color:#fff}"
+    },
+    {
+      "name": "Challenge",
+      "kind": "card",
+      "refersTo": "challenge",
+      "description": "The closing puzzle aside, framed by a 4px double rule.",
+      "html": "<aside class=\"ds-challenge\"><p class=\"ds-challenge__label\">Ora tocca a te</p><p>Esegui <code>stima_pi(100)</code> e poi <code>stima_pi(10^8)</code>. Di quante cifre migliora la stima?</p></aside>",
+      "css": ".ds-challenge{padding:1.5rem;border:4px double #1a1a1a;background:#fff;color:#1a1a1a;font-family:'Source Serif 4','Iowan Old Style',Georgia,serif;font-size:1.25rem;line-height:1.6}.ds-challenge p{margin:0}.ds-challenge__label{margin:0 0 .5rem!important;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9e0c24}.ds-challenge code{font-family:JuliaMono,ui-monospace,monospace;font-size:.85em;background:#e9e4da;padding:.08em .3em}"
+    },
+    {
+      "name": "Masthead Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Wordmark plus tracked Archivo links; red underline marks the current page; closed by a double rule.",
+      "html": "<header class=\"ds-mast\"><a class=\"ds-word\" href=\"#\">stories.education</a><nav><a href=\"#\" aria-current=\"page\">Post</a><a href=\"#\">Discipline</a><a href=\"#\">Argomenti</a><a href=\"#\" class=\"ds-lang\">English</a></nav></header>",
+      "css": ".ds-mast{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem 2.5rem;color:#1a1a1a;background:#fff}.ds-mast::after{content:'';flex-basis:100%;border-bottom:4px double #1a1a1a}.ds-word{font-family:'Source Serif 4',Georgia,serif;font-weight:800;font-size:2rem;letter-spacing:-.01em;line-height:1;text-decoration:none;color:inherit;padding-bottom:.35rem}.ds-mast nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-bottom:.45rem}.ds-mast nav a{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:#1a1a1a;padding-block:.2rem;border-bottom:2px solid transparent}.ds-mast nav a:hover{color:#c8102e}.ds-mast nav a:focus-visible{outline:2px solid #c8102e;outline-offset:3px}.ds-mast nav a[aria-current=page]{border-bottom-color:#c8102e}.ds-mast nav .ds-lang{color:#4a4743}"
+    },
+    {
+      "name": "Post Head",
+      "kind": "custom",
+      "refersTo": "display",
+      "description": "Display title, italic standfirst, Archivo byline with middle-dot separators and red discipline links.",
+      "html": "<div class=\"ds-head\"><h1>Ciao, Julia</h1><p class=\"ds-sf\">Quanti punti a caso servono per indovinare π?</p><p class=\"ds-by\"><span>13 dicembre 2026</span><span>1 min di lettura</span><span><a href=\"#\">Matematica</a></span></p></div>",
+      "css": ".ds-head{color:#1a1a1a;background:#fff}.ds-head h1{margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:clamp(2.75rem,7vw,6rem);font-weight:700;letter-spacing:-.025em;line-height:.98}.ds-sf{margin:1rem 0 0;max-width:56ch;font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:clamp(1.2rem,1.8vw,1.5rem);line-height:1.4;color:#4a4743}.ds-by{display:flex;flex-wrap:wrap;margin:1rem 0 0;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:.85rem;color:#4a4743}.ds-by>:not(:last-child)::after{content:'·';margin-inline:.6em}.ds-by a{color:#c8102e;text-decoration:none}.ds-by a:hover{text-decoration:underline}.ds-by a:focus-visible{outline:2px solid #c8102e;outline-offset:3px}"
+    },
+    {
+      "name": "Drop Cap Paragraph",
+      "kind": "custom",
+      "refersTo": "body",
+      "description": "Opening paragraph of a post: red bold drop cap over the 20px reading serif.",
+      "html": "<p class=\"ds-drop\">Disegna un quarto di cerchio dentro un quadrato di lato uno. Se lanci punti a caso nel quadrato, la frazione che cade dentro il cerchio si avvicina a π/4.</p>",
+      "css": ".ds-drop{max-width:45rem;margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:1.25rem;line-height:1.6;color:#1a1a1a;font-variant-numeric:oldstyle-nums proportional-nums}.ds-drop::first-letter{float:left;font-size:4.6em;line-height:.8;font-weight:700;color:#c8102e;padding:.06em .08em 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Puzzle Column",
+    "overview": "Every page is set like a popular-science magazine column in the tradition of the mathematical-games pages: a question in a large serif title, an italic standfirst, a reading column, a line figure in the margin, and a boxed program to try. The page is white paper, the text is ink, and one printer's red marks the column: drop cap, list markers, link underlines, the active section, focus. Structure comes from rules (hairlines, solid ink lines, double rules), never from cards, shadows or tints.\n\nDensity is that of print: a generous 20px reading serif on a 45rem measure, wide gutters, and a second column on wide screens that holds figures, not chrome. Small sans labels in tracked capitals name things (sections, boxes, the copy action) and stay small. Code is treated as part of the column, set in a warm grey box with a ruled caption bar, not as a dark terminal slab.",
+    "keyCharacteristics": [
+      "White paper, near-black ink, one red; warm grey only behind code.",
+      "Three-family pairing: Source Serif 4 for reading and display, Archivo for labels, JuliaMono for code and math symbols.",
+      "Square corners everywhere; rules and double rules carry all structure.",
+      "Flat: no shadows anywhere.",
+      "Two-column reading grid on wide screens (text plus margin figure), single column below 40rem."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red is the only chromatic accent in the page chrome. It marks; it never fills an area larger than a button, and never tints a background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Grey Box Rule",
+        "body": "Proof Grey belongs to code alone (the try box and inline code). No other surface is tinted.",
+        "section": "colors"
+      },
+      {
+        "name": "The Labels Name Things Rule",
+        "body": "Tracked Archivo capitals label a box, a nav item, a table column or a section; they never sit above a title as a kicker. Disciplines go in the byline.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Speaks Rule",
+        "body": "Anything read as a sentence (titles, standfirst, body, captions) is in Source Serif 4. Archivo never sets running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules Not Shadows Rule",
+        "body": "Separate with a rule, never with elevation or a tinted card. Pick the line weight by importance: hairline, solid, double.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep red to marks: drop cap, markers, underlines, active state, focus, the done state.",
+      "Do separate with rules: hairline (`hair`), solid 1px ink, or 4px double for the strongest breaks.",
+      "Do set every reading text in Source Serif 4 at the 45rem measure with oldstyle figures.",
+      "Do put every runnable program in the \"Prova tu\" box with a copy button, and its result in the dashed output box.",
+      "Do keep corners square and surfaces flat."
+    ],
+    "donts": [
+      "Don't add shadows, rounded corners or tinted cards.",
+      "Don't use Proof Grey for anything but code.",
+      "Don't set a dark code slab; code lives on the grey box in ink.",
+      "Don't place a tracked label above a title as a kicker; disciplines belong in the byline.",
+      "Don't set running text in Archivo or add a second accent hue outside syntax highlighting."
+    ]
+  }
+}
