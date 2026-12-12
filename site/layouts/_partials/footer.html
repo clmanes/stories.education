@@ -1,0 +1,4 @@
+<footer class="colophon">
+  <p><span class="wordmark">{{ site.Title }}</span> · {{ site.Params.description }}</p>
+  <p>{{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a> · {{ end }}© {{ now.Year }}</p>
+</footer>

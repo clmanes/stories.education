@@ -1,0 +1,16 @@
+{{- $lang := .Type | default "text" -}}
+{{- $output := in (slice "output" "risultato" "text") $lang -}}
+{{- $label := cond $output (T "codeOutput") (cond (eq $lang "julia") (T "codeTry") (upper $lang)) -}}
+<figure class="code{{ if $output }} code--output{{ else }} code--{{ $lang }}{{ end }}">
+  <figcaption>
+    <span>{{ $label }}</span>
+    {{- if not $output }}
+    <button type="button" class="copy" data-copied="{{ T "copied" }}" data-failed="{{ T "copyFailed" }}" hidden>{{ T "copy" }}</button>
+    {{- end }}
+  </figcaption>
+  {{- if $output }}
+  <pre><code>{{ .Inner }}</code></pre>
+  {{- else }}
+  {{ transform.Highlight .Inner $lang .Options }}
+  {{- end }}
+</figure>

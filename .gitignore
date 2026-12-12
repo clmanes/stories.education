@@ -1,0 +1,8 @@
+# Hugo
+site/public/
+site/resources/
+site/.hugo_build.lock
+# Impeccable: materiale di lavoro locale
+site/.impeccable/mocks/
+site/.impeccable/review/
+site/.impeccable/config.local.json

@@ -1,0 +1,14 @@
+{{ define "main" }}
+<header class="list-head">
+  <h1>{{ .Title }}</h1>
+</header>
+{{ with .Pages.ByTitle }}
+<ul class="terms" role="list">
+  {{ range . }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> <span class="count">{{ T "postCount" (len .Pages) }}</span></li>
+  {{ end }}
+</ul>
+{{ else }}
+<p class="empty">{{ T "empty" }}</p>
+{{ end }}
+{{ end }}

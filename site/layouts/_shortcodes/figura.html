@@ -1,0 +1,8 @@
+{{- /* Figura al tratto, nel margine destro sugli schermi larghi.
+  Uso: {{< figura src="disegno.svg" alt="Descrizione" caption="Fig. 1 — …" >}} */ -}}
+{{- $src := .Get "src" -}}
+{{- with .Page.Resources.Get $src }}{{ $src = .RelPermalink }}{{ end -}}
+<figure class="figure">
+  <img src="{{ $src }}" alt="{{ .Get "alt" }}"{{ with .Get "width" }} width="{{ . }}"{{ end }}{{ with .Get "height" }} height="{{ . }}"{{ end }} loading="lazy">
+  {{ with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+</figure>

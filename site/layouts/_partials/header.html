@@ -1,0 +1,18 @@
+<header class="masthead">
+  <a class="wordmark" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+  <nav aria-label="{{ T "navigation" }}">
+    {{ $cur := . }}
+    {{ range slice "/posts" "/discipline" "/tags" }}
+      {{ with site.GetPage . }}
+        <a href="{{ .RelPermalink }}"{{ if or (eq $cur .) ($cur.IsDescendant .) }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+      {{ end }}
+    {{ end }}
+    {{ range .Translations }}
+      <a class="lang" href="{{ .RelPermalink }}" hreflang="{{ .Language.LanguageCode }}" lang="{{ .Language.LanguageCode }}">{{ .Language.LanguageName }}</a>
+    {{ else }}
+      {{ range where site.Sites "Language.Lang" "ne" site.Language.Lang }}
+      <a class="lang" href="{{ .Home.RelPermalink }}" hreflang="{{ .Language.LanguageCode }}" lang="{{ .Language.LanguageCode }}">{{ .Language.LanguageName }}</a>
+      {{ end }}
+    {{ end }}
+  </nav>
+</header>

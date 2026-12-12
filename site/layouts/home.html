@@ -1,0 +1,10 @@
+{{ define "main" }}
+<section class="intro">
+  <h1 class="visually-hidden">{{ site.Title }}</h1>
+  {{ with .Description }}<p class="standfirst standfirst--lead">{{ . }}</p>{{ end }}
+  {{ .Content }}
+</section>
+{{ $pag := .Paginate (where site.RegularPages "Section" "posts") }}
+{{ partial "post-list.html" $pag.Pages }}
+{{ partial "pagination.html" $pag }}
+{{ end }}

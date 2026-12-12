@@ -1,0 +1,13 @@
+{{ if . }}
+<ol class="entries" role="list">
+  {{ range . }}
+  <li class="entry">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    {{ with or .Description (.Summary | plainify) }}<p class="standfirst">{{ . }}</p>{{ end }}
+    {{ partial "meta.html" . }}
+  </li>
+  {{ end }}
+</ol>
+{{ else }}
+<p class="empty">{{ T "empty" }}</p>
+{{ end }}

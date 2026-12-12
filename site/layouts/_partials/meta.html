@@ -1,0 +1,8 @@
+<p class="byline">
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
+  <span>{{ T "minRead" (dict "Count" .ReadingTime) }}</span>
+  {{ with .GetTerms "discipline" }}
+  <span>{{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.LinkTitle }}</a>{{ end }}</span>
+  {{ end }}
+  {{ if .Draft }}<span class="draft">{{ T "draft" }}</span>{{ end }}
+</p>

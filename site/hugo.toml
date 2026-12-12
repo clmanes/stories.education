@@ -1,0 +1,65 @@
+# stories.education: blog STEAM (Scienza, Tecnologia, Ingegneria, Arte, Matematica) con Julia.
+baseURL = "https://stories.education/"
+title = "stories.education"
+defaultContentLanguage = "it"
+defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
+summaryLength = 40
+
+[pagination]
+  pagerSize = 10
+
+[taxonomies]
+  discipline = "discipline"   # S, T, E, A, M
+  tag = "tags"
+
+[related]
+  includeNewer = true
+  threshold = 0
+  toLower = true
+  [[related.indices]]
+    name = "discipline"
+    weight = 100
+  [[related.indices]]
+    name = "tags"
+    weight = 80
+  [[related.indices]]
+    name = "date"
+    weight = 10
+
+[markup]
+  [markup.highlight]
+    noClasses = false        # colori nel CSS (assets/css/main.css), anche per Julia
+    lineNos = false
+  [markup.goldmark.extensions.passthrough]
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['$$', '$$'], ['\[', '\]']]
+      inline = [['\(', '\)']]
+  [markup.goldmark.renderer]
+    unsafe = false
+
+[params]
+  description = "Scienza, tecnologia, ingegneria, arte e matematica, con esempi in Julia."
+
+[languages]
+  [languages.it]
+    languageName = "Italiano"
+    languageCode = "it-IT"
+    weight = 1
+    contentDir = "content/it"
+    [languages.it.permalinks.page]
+      posts = "/post/:contentbasename/"
+    [languages.it.permalinks.taxonomy]
+      tags = "/argomenti/"
+    [languages.it.permalinks.term]
+      tags = "/argomenti/:slug/"
+  [languages.en]
+    languageName = "English"
+    languageCode = "en"
+    weight = 2
+    contentDir = "content/en"
+    [languages.en.params]
+      description = "Science, technology, engineering, arts and maths, with examples in Julia."
+    [languages.en.permalinks.page]
+      posts = "/post/:contentbasename/"

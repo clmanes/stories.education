@@ -1,0 +1,10 @@
+{{ define "main" }}
+<header class="list-head">
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="standfirst">{{ . }}</p>{{ end }}
+</header>
+{{ .Content }}
+{{ $pag := .Paginate .Pages }}
+{{ partial "post-list.html" $pag.Pages }}
+{{ partial "pagination.html" $pag }}
+{{ end }}
