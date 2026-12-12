@@ -1,0 +1,5 @@
+{{- /* La sfida che chiude la rubrica. Uso: {{< sfida >}}Testo in Markdown{{< /sfida >}} */ -}}
+<aside class="challenge">
+  <p class="challenge__label">{{ T "challenge" }}</p>
+  {{ .Inner | .Page.RenderString (dict "display" "block") }}
+</aside>

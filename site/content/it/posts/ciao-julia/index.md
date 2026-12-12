@@ -18,7 +18,7 @@ Un punto \((x, y)\) cade nel cerchio quando \(x^2 + y^2 \le 1\). Basta contare:
 # Approssimare π con il metodo Monte Carlo
 function stima_pi(n)
     dentro = count(_ -> rand()^2 + rand()^2 ≤ 1, 1:n)
-    return 4dentro / n
+    return 4 * dentro / n
 end
 
 stima_pi(1_000_000)
@@ -38,4 +38,8 @@ $$
 \pi \approx 4 \cdot \frac{\text{punti nel cerchio}}{\text{punti totali}}
 $$
 
-L'errore si riduce come \(1/\sqrt{n}\): per guadagnare una cifra decimale servono cento volte più punti. Prova con `stima_pi(100)` e con `stima_pi(10^8)` e confronta.
+L'errore si riduce come \(1/\sqrt{n}\): per guadagnare una cifra decimale servono cento volte più punti.
+
+{{< sfida >}}
+Esegui `stima_pi(100)` e poi `stima_pi(10^8)`. Di quante cifre corrette migliora la stima? Quanto tempo in più ci vuole?
+{{< /sfida >}}

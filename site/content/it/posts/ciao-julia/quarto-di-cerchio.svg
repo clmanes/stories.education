@@ -3,9 +3,6 @@
     <rect x="20" y="20" width="380" height="380"/>
     <path d="M20 400 A380 380 0 0 1 400 20" />
   </g>
-  <g fill="none" stroke="#1a1a1a" stroke-width=".75" opacity=".5">
-    <path d="M20 400 L400 20" stroke-dasharray="4 6"/>
-  </g>
   <g fill="#c8102e">
     <circle cx="70" cy="350" r="5"/><circle cx="120" cy="300" r="5"/><circle cx="180" cy="250" r="5"/><circle cx="90" cy="230" r="5"/>
     <circle cx="240" cy="330" r="5"/><circle cx="300" cy="280" r="5"/><circle cx="150" cy="160" r="5"/><circle cx="260" cy="190" r="5"/>

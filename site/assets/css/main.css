@@ -38,7 +38,7 @@
   --label: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "JuliaMono", ui-monospace, Menlo, Consolas, monospace;
 
-  --measure: 68ch;
+  --measure: 45rem;       /* circa 68 caratteri a 20px */
   --page: 78rem;
   --gutter: clamp(1.25rem, 5vw, 6rem);
   --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem;
@@ -111,6 +111,9 @@ h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.1; text-wrap: balance
 }
 .prose > * { grid-column: 1; margin: 0 0 var(--s3); }
 .prose > p { text-wrap: pretty; hyphens: auto; }
+.prose { font-variant-numeric: oldstyle-nums proportional-nums; }
+.prose .katex { font-size: 1.05em; }
+.prose .katex-display .katex { font-size: 1.2em; }
 .prose > p:first-child::first-letter {
   float: left; font-size: 4.6em; line-height: .8; font-weight: 700; color: var(--red);
   padding: .06em .08em 0 0;
@@ -169,9 +172,15 @@ h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.1; text-wrap: balance
 .chroma .hl { display: block; background: #fff; }
 .chroma .lnt, .chroma .ln { color: #8a8478; margin-right: 1em; user-select: none; }
 
+/* La sfida finale */
+.challenge { margin-top: var(--s4); padding: var(--s3); border: 4px double var(--rule); }
+.challenge__label { margin: 0 0 var(--s1); font-family: var(--label); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--red-deep); }
+.challenge > :last-child { margin-bottom: 0; }
+
 /* Elenchi di post */
 .entries { list-style: none; margin: var(--s4) 0 0; padding: 0; }
-.entry { display: grid; padding-block: var(--s3); border-top: 1px solid var(--rule); max-width: 56rem; }
+.entry { display: grid; padding-block: var(--s3); border-top: 1px solid var(--rule); }
+.entry > * { max-width: var(--measure); }
 .entry:first-child { padding-top: var(--s4); }
 .entry h2 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 700; letter-spacing: -.015em; }
 .entry h2 a { text-decoration: none; }
@@ -214,6 +223,10 @@ h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.1; text-wrap: balance
   .prose { display: block; }
   .prose > * { margin-bottom: var(--s3); }
   .code { margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
+  .code code, .code pre { font-size: .8rem; }
+  .code .line { display: block; white-space: pre-wrap; padding-left: 8ch; text-indent: -8ch; }
+  .masthead nav { gap: var(--s1) 1rem; }
+  .masthead nav a { letter-spacing: .07em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
