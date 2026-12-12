@@ -244,7 +244,7 @@ Same frame on paper with dashed border and dashed caption rule; caption and code
 An aside closing the column: 4px double ink border, s3 padding, a red-deep label-strong label, body text inside.
 
 ### Navigation
-Archivo labels in tracked capitals. Active page carries a 2px red underline; hover turns text red. The language switch is in ink-2. On phones the nav wraps under the wordmark.
+Archivo labels in tracked capitals. Active page carries a 2px red underline; hover turns text red. The language switch is in ink-2. On phones the nav sits on one row under the wordmark (1rem gap, tracking tightened to 0.07em). Below 40rem, wrapped code lines hang at 8ch, deeper than any statement indent.
 
 ### Post list entry
 Each entry opens with a 1px ink rule, a headline-size title link (no underline, red on hover), and the italic standfirst at 1.2rem.
