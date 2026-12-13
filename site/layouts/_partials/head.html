@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if eq .Kind "404" }}{{ T "notFoundTitle" }} · {{ site.Title }}{{ else if .IsHome }}{{ site.Title }} · {{ T "tagline" }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<title>{{ if eq .Kind "404" }}{{ T "notFoundTitle" }} · {{ site.Title }}{{ else if .IsHome }}{{ T "column" }} · {{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
 {{ partial "seo.html" . }}
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{ end }}
 {{ with .OutputFormats.Get "rss" }}
-<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }} · {{ T "column" }}" href="{{ .Permalink }}">
 {{ end }}
 {{- $math := .Params.math -}}
 {{- if eq $math nil }}{{ $math = findRE `\$\$|\\\[|\\\(` .RawContent 1 }}{{ end -}}

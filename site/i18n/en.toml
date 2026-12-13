@@ -1,5 +1,6 @@
 by = "by"
 tagline = "STEAM explained with Julia examples"
+column = "One Step at a Time"
 notFoundTitle = "Page not found"
 notFoundText = "This address leads nowhere: the post may have moved, or the link has a typo."
 notFoundHome = "Back to the front page"

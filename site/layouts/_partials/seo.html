@@ -2,7 +2,7 @@
 {{- $isPost := and .IsPage (eq .Section "posts") -}}
 {{- $desc := or .Description site.Params.description -}}
 {{- if and $isPost (not .Description) }}{{ $desc = .Summary | plainify | strings.TrimSpace | truncate 160 }}{{ end -}}
-{{- $image := dict "url" ("images/social.png" | absURL) "width" 1200 "height" 630 "alt" site.Params.description -}}
+{{- $image := dict "url" (printf "images/social-%s.png" site.Language.Lang | absURL) "width" 1200 "height" 630 "alt" site.Params.description -}}
 {{- with .Params.image }}{{ with $.Resources.Get . }}
   {{- $image = dict "url" .Permalink "width" .Width "height" .Height "alt" ($.Params.imageAlt | default $.Title) -}}
 {{- end }}{{ end -}}
@@ -89,6 +89,7 @@
   "@context" "https://schema.org"
   "@type" "WebSite"
   "name" site.Title
+  "alternateName" (T "column")
   "url" .Permalink
   "description" $desc
   "inLanguage" site.Language.LanguageCode

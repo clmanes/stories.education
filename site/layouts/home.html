@@ -1,6 +1,6 @@
 {{ define "main" }}
 <section class="intro">
-  <h1 class="visually-hidden">{{ site.Title }}</h1>
+  <h1 class="visually-hidden">{{ site.Title }}: {{ T "column" }}</h1>
   {{ with .Description }}<p class="standfirst standfirst--lead">{{ . }}</p>{{ end }}
   {{ .Content }}
 </section>
