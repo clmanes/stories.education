@@ -125,6 +125,7 @@ h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.1; text-wrap: balance
 .prose ul, .prose ol { padding-left: 1.2em; }
 .prose li + li { margin-top: .35em; }
 .prose li::marker { color: var(--red); }
+.prose li strong { font-family: var(--label); font-size: .8em; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums lining-nums; }
 .prose blockquote { margin-inline: 0; padding-left: var(--s3); border-left: 1px solid var(--rule); font-style: italic; color: var(--ink-2); }
 .prose hr { border: 0; border-top: 1px solid var(--hair); margin-block: var(--s4); }
 .prose table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; }

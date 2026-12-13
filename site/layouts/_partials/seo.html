@@ -70,6 +70,12 @@
 -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else if .Params.authorPage }}
+{{- with .Params.person }}
+  {{- with .jobTitle }}{{ $author = merge $author (dict "jobTitle" .) }}{{ end }}
+  {{- with .worksFor }}{{ $author = merge $author (dict "worksFor" (dict "@type" "EducationalOrganization" "name" .)) }}{{ end }}
+  {{- with .alumniOf }}{{ $author = merge $author (dict "alumniOf" (dict "@type" "CollegeOrUniversity" "name" .)) }}{{ end }}
+  {{- with .sameAs }}{{ $author = merge $author (dict "sameAs" .) }}{{ end }}
+{{- end }}
 {{- $ld := dict
   "@context" "https://schema.org"
   "@type" "ProfilePage"
