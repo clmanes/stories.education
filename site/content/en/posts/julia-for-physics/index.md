@@ -6,7 +6,7 @@ discipline: [mathematics, science, technology]
 tags: [julia, differential equations, numerical methods, pluto]
 math: true
 translationKey: julia-eulero-rk2
-image: soluzione.png
+image: solution.png
 imageAlt: "Numerical solution of a differential equation with the Euler and RK2 methods, compared with the exact solution."
 ---
 
@@ -89,7 +89,7 @@ function passo_heun(t, 𝐲, h)
 end
 ```
 
-{{< figura src="soluzione.png" larga="pagina" alt="Three side-by-side plots of w and its first and second derivatives between −1 and 1. The exact curve is black; the RK2 points lie on it, while the Euler points drift away towards the ends." caption="Fig. 1 — Solution with step \\(h = 1/8\\) for \\(w\\) and its first two derivatives. The RK2 points (orange) lie on the exact curve; the Euler points (blue) drift increasingly away from it as \\(t\\) moves away from 0." >}}
+{{< figura src="solution.png" larga="pagina" alt="Three side-by-side plots of w and its first and second derivatives between −1 and 1. The exact curve is black; the RK2 points lie on it, while the Euler points drift away towards the ends." caption="Fig. 1 — Solution with step \\(h = 1/8\\) for \\(w\\) and its first two derivatives. The RK2 points (orange) lie on the exact curve; the Euler points (blue) drift increasingly away from it as \\(t\\) moves away from 0." >}}
 
 ## Order of convergence
 
@@ -108,7 +108,7 @@ h = 1/32   Euler 2.51e-02   RK2 2.62e-04
 h = 1/64   Euler 1.27e-02   RK2 6.63e-05
 ```
 
-{{< figura src="errore_globale.png" larga="colonna" alt="Log-log plot of the global error against the step size: two straight lines, Euler's with slope 1 and RK2's with slope 2." caption="Fig. 2 — Global error on a log-log scale. The lines have slope 1 (Euler) and 2 (RK2), equal to the order of the methods. Axis labels are in Italian: *passo* is the step size, *errore globale* the global error." >}}
+{{< figura src="global-error.png" larga="colonna" alt="Log-log plot of the global error against the step size: two straight lines, Euler's with slope 1 and RK2's with slope 2." caption="Fig. 2 — Global error on a log-log scale. The lines have slope 1 (Euler) and 2 (RK2), equal to the order of the methods." >}}
 
 ## Round-off error
 
@@ -126,7 +126,7 @@ Multiple dispatch makes this check immediate. The functions in the project do no
 FP = usa_fp32 ? Float32 : Float64
 ```
 
-{{< figura src="errore_arrotondamento.png" larga="colonna" alt="Global error in Float32 and Float64 as the step varies: in Float64 the lines keep decreasing, in Float32 the error reaches a minimum and then rises again." caption="Fig. 3 — In `Float32` (markers) the error reaches a minimum, around \\(h \\approx 10^{-3}\\) for RK2 and \\(h \\approx 3 \\times 10^{-5}\\) for Euler, then rises again because of round-off. In `Float64` (dashed) the error keeps decreasing over the whole range considered." >}}
+{{< figura src="roundoff-error.png" larga="colonna" alt="Global error in Float32 and Float64 as the step varies: in Float64 the lines keep decreasing, in Float32 the error reaches a minimum and then rises again." caption="Fig. 3 — In `Float32` (markers) the error reaches a minimum, around \\(h \\approx 10^{-3}\\) for RK2 and \\(h \\approx 3 \\times 10^{-5}\\) for Euler, then rises again because of round-off. In `Float64` (dashed) the error keeps decreasing over the whole range considered." >}}
 
 ## Strengths
 
