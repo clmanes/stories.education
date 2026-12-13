@@ -3,7 +3,7 @@
 Ogni notebook Pluto sta in una sua cartella: `notebook/<nome>/<nome>.jl`.
 `esporta.jl` lo compila con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl)
 in una pagina statica con isole WebAssembly, pubblicata su `/notebook/<nome>/`
-(in `site/static/notebook/<nome>/`, insieme al sorgente `.jl` scaricabile).
+(in `site/static/notebook/<nome>/`).
 
 ```sh
 cd notebook

@@ -1955,90 +1955,77 @@ a:visited {
   };
 })();
 </script>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-78466f54-d5fd-407b-93d6-d5bea95b65f9"><div class="markdown"><h1 id="Eulero-contro-Runge-Kutta">Eulero contro Runge-Kutta</h1>
-<p><em>Il notebook del post «Ciao, Julia» su <a href="https://stories.education/">stories.education</a>. Di Cosimo Luigi Manes.</em></p>
-<p>L&#39;equazione differenziale <span class="tex">$w&#39;&#39;&#39; - w &#61; 0$</span>, con <span class="tex">$w&#40;0&#41; &#61; 1$</span>, <span class="tex">$w&#39;&#40;0&#41; &#61; 0$</span>, <span class="tex">$w&#39;&#39;&#40;0&#41; &#61; 0$</span>, ha la soluzione esatta</p>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-78466f54-d5fd-407b-93d6-d5bea95b65f9"><div class="markdown"><h1 id="Eulero-e-Runge-Kutta-a-confronto">Eulero e Runge-Kutta a confronto</h1>
+<p><em>Notebook dell&#39;articolo <a href="https://stories.education/post/julia-per-la-fisica/">«Julia per il calcolo scientifico: Eulero e Runge-Kutta a confronto»</a>, su stories.education. Cosimo Luigi Manes.</em></p>
+<p>Si considera il problema di Cauchy</p>
+<p class="tex">$$\overset&#123;\cdots&#125;&#123;w&#125; - w &#61; 0, \qquad w&#40;0&#41; &#61; 1,\quad \dot w&#40;0&#41; &#61; 0,\quad \ddot w&#40;0&#41; &#61; 0,$$</p>
+<p>la cui soluzione esatta è</p>
 <p class="tex">$$w&#40;t&#41; &#61; \frac&#123;1&#125;&#123;3&#125;e^&#123;t&#125; &#43; \frac&#123;2&#125;&#123;3&#125;e^&#123;-t/2&#125;\cos\&#33;\left&#40;\frac&#123;\sqrt 3&#125;&#123;2&#125;\,t\right&#41;.$$</p>
-<p>La risolviamo al computer su <span class="tex">$&#91;-1, 1&#93;$</span> con due metodi, Eulero e Runge-Kutta del secondo ordine &#40;RK2&#41;, e guardiamo quanto sbagliano. Più in basso puoi cambiare il passo <span class="tex">$h$</span>: il grafico e gli errori si aggiornano nel browser.</p>
+<p>Il problema viene integrato numericamente su <span class="tex">$&#91;-1, 1&#93;$</span> con il metodo di Eulero esplicito e con il metodo di Heun &#40;Runge-Kutta del secondo ordine&#41;, e l&#39;errore commesso viene confrontato con la soluzione esatta. Il notebook è compilato in WebAssembly: il numero di passi si sceglie con il cursore nella sezione <em>Esperimento</em> e i risultati vengono ricalcolati nel browser.</p>
 </div></pluto-output></div>
-<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">using PlutoUI</code></pre></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-dd2ffd11-3bf8-4076-aa6b-a7f74485a3c0"><div class="markdown"><h2 id="Da-un&#39;equazione-del-terzo-ordine-a-tre-del-primo">Da un&#39;equazione del terzo ordine a tre del primo</h2>
-<p>I metodi numerici fanno un passo alla volta su equazioni del primo ordine. Chiamiamo <span class="tex">$y_1 &#61; w$</span>, <span class="tex">$y_2 &#61; w&#39;$</span>, <span class="tex">$y_3 &#61; w&#39;&#39;$</span>: l&#39;equazione diventa</p>
-<p class="tex">$$y_1&#39; &#61; y_2, \qquad y_2&#39; &#61; y_3, \qquad y_3&#39; &#61; y_1 ,$$</p>
-<p>con <span class="tex">$&#40;y_1, y_2, y_3&#41; &#61; &#40;1, 0, 0&#41;$</span> in <span class="tex">$t &#61; 0$</span>. In Julia lo stato è una tupla di tre numeri e la funzione <span class="tex">$F$</span> è una riga.</p>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-dd2ffd11-3bf8-4076-aa6b-a7f74485a3c0"><div class="markdown"><h2 id="1.-Riduzione-a-sistema-del-primo-ordine">1. Riduzione a sistema del primo ordine</h2>
+<p>Con il vettore di stato <span class="tex">$\mathbf y &#61; &#40;w, \dot w, \ddot w&#41;$</span> l&#39;equazione diventa <span class="tex">$\dot&#123;\mathbf y&#125; &#61; \mathbf F&#40;\mathbf y&#41;$</span>, con</p>
+<p class="tex">$$\mathbf F&#40;y_1, y_2, y_3&#41; &#61; &#40;y_2,\ y_3,\ y_1&#41;, \qquad \mathbf y&#40;0&#41; &#61; &#40;1, 0, 0&#41;.$$</p>
+<p>Lo stato è rappresentato da una tupla di tre <code>Float64</code>: un tipo immutabile e di dimensione fissa, che non richiede allocazioni.</p>
 </div></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-e0733be5-ea2d-4f9e-9352-b675bb7618a5">esatta (generic function with 1 method)</pluto-output><pre class="pl-code"><code class="pl-jl">begin
-	# Il sistema: la derivata di (w, w', w'') è (w', w'', w)
-	F(y) = (y[2], y[3], y[1])
-
-	# Soluzione esatta e sue derivate, in forma chiusa
-	const ω = sqrt(3) / 2
-	function esatta(t)
-		e, s = exp(t) / 3, 2exp(-t / 2) / 3
-		c, sn = cos(ω * t), sin(ω * t)
-		return (e + s * c,
-		        e + s * (-c / 2 - ω * sn),
-		        e + s * (-c / 2 + ω * sn))
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">F(y) = (y[2], y[3], y[1]);</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-508c8555-540e-4806-90a6-e2378757795d"><div class="markdown"><p>La soluzione esatta del sistema, <span class="tex">$\mathbf y&#40;t&#41; &#61; &#40;w, \dot w, \ddot w&#41;$</span>, si ottiene derivando <span class="tex">$w&#40;t&#41;$</span> in forma chiusa, con <span class="tex">$\omega &#61; \sqrt 3 / 2$</span>:</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">function esatta(t)
+	ω = sqrt(3) / 2
+	e, s = exp(t) / 3, 2exp(-t / 2) / 3
+	c, sn = cos(ω * t), sin(ω * t)
+	return (e + s * c,
+	        e + s * (-c / 2 - ω * sn),
+	        e + s * (-c / 2 + ω * sn))
+end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-258371a8-1bfa-43e0-a199-4ac3bc1a958b"><div class="markdown"><h2 id="2.-I-metodi">2. I metodi</h2>
+<p>Per combinare le tuple si usa una funzione ausiliaria che calcola <span class="tex">$\mathbf a &#43; k\,\mathbf b$</span>:</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">somma(a, b, k) = (a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3]);</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-10c3f092-5a2c-48d2-81d2-b5471cf77142"><div class="markdown"><p><strong>Eulero esplicito</strong>: <span class="tex">$\mathbf y_&#123;j&#43;1&#125; &#61; \mathbf y_j &#43; h\,\mathbf F&#40;\mathbf y_j&#41;$</span>. Errore locale <span class="tex">$O&#40;h^2&#41;$</span>, errore globale <span class="tex">$O&#40;h&#41;$</span>.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">passo_eulero(y, h) = somma(y, F(y), h);</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-a3c9ae6b-6828-4969-8045-24f60dcc82ca"><div class="markdown"><p><strong>Heun &#40;RK2&#41;</strong>: <span class="tex">$\mathbf k_0 &#61; \mathbf F&#40;\mathbf y_j&#41;$</span>, <span class="tex">$\mathbf k_1 &#61; \mathbf F&#40;\mathbf y_j &#43; h\,\mathbf k_0&#41;$</span>, <span class="tex">$\mathbf y_&#123;j&#43;1&#125; &#61; \mathbf y_j &#43; \tfrac h2&#40;\mathbf k_0 &#43; \mathbf k_1&#41;$</span>. Errore locale <span class="tex">$O&#40;h^3&#41;$</span>, errore globale <span class="tex">$O&#40;h^2&#41;$</span>.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">function passo_heun(y, h)
+	k₀ = F(y)
+	k₁ = F(somma(y, k₀, h))
+	return somma(y, somma(k₀, k₁, 1.0), h / 2)
+end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-7afe855e-d496-43cd-8c26-c276f5e13de7"><div class="markdown"><h2 id="3.-Integrazione-ed-errore">3. Integrazione ed errore</h2>
+<p>La condizione iniziale è assegnata in <span class="tex">$t &#61; 0$</span>, punto medio dell&#39;intervallo: si integra in avanti fino a <span class="tex">$t &#61; 1$</span> e all&#39;indietro fino a <span class="tex">$t &#61; -1$</span>, con <span class="tex">$n$</span> passi in ciascun verso &#40;<span class="tex">$h &#61; 1/n$</span>&#41;. Il metodo viene passato come argomento; il parametro di tipo <code>P</code> fa sì che Julia compili una versione specializzata per ciascun metodo.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">function risolvi(passo::P, lato, n) where {P}
+	h = lato / n
+	ts = [h * j for j in 0:n]
+	ys = Vector{NTuple{3, Float64}}(undef, n + 1)
+	ys[1] = (1.0, 0.0, 0.0)
+	for j in 1:n
+		ys[j+1] = passo(ys[j], h)
 	end
-end</code></pre></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-258371a8-1bfa-43e0-a199-4ac3bc1a958b"><div class="markdown"><h2 id="Due-modi-di-fare-un-passo">Due modi di fare un passo</h2>
-<p><strong>Eulero</strong> segue la tangente: <span class="tex">$y_&#123;j&#43;1&#125; &#61; y_j &#43; h\,F&#40;y_j&#41;$</span>.</p>
-<p><strong>RK2 &#40;Heun&#41;</strong> fa un passo di prova, guarda la pendenza dove è arrivato e usa la media delle due pendenze.</p>
+	return ts, ys
+end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-a120fe99-a521-4bc5-a051-449d9b4cd8d3"><div class="markdown"><p>L&#39;errore globale è la massima distanza euclidea fra soluzione numerica ed esatta sui nodi di <span class="tex">$&#91;-1, 1&#93;$</span>:</p>
+<p class="tex">$$E&#40;h&#41; &#61; \max_j \bigl\lVert \mathbf y_j - \mathbf y&#40;t_j&#41; \bigr\rVert .$$</p>
 </div></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-913658df-4774-4a3c-8379-980f9a934756">curva (generic function with 1 method)</pluto-output><pre class="pl-code"><code class="pl-jl">begin
-	somma(a, b, k) = (a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3])
-
-	passo_eulero(y, h) = somma(y, F(y), h)
-
-	function passo_heun(y, h)
-		k₀ = F(y)
-		k₁ = F(somma(y, k₀, h))
-		return somma(y, somma(k₀, k₁, 1.0), h / 2)
-	end
-
-	# n passi da t = 0 verso t = lato (1 oppure -1): tempi e stati
-	function risolvi(passo::P, lato, n) where {P}
-		h = lato / n
-		ts = [h * j for j in 0:n]
-		ys = Vector{NTuple{3, Float64}}(undef, n + 1)
-		ys[1] = (1.0, 0.0, 0.0)
-		for j in 1:n
-			ys[j+1] = passo(ys[j], h)
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">function errore_globale(passo::P, n) where {P}
+	distanza(a, b) = sqrt((a[1] - b[1])^2 +
+	                      (a[2] - b[2])^2 +
+	                      (a[3] - b[3])^2)
+	E = 0.0
+	for lato in (1.0, -1.0)
+		ts, ys = risolvi(passo, lato, n)
+		for j in eachindex(ts)
+			E = max(E, distanza(ys[j], esatta(ts[j])))
 		end
-		return ts, ys
 	end
-
-	distanza(a, b) = sqrt((a[1] - b[1])^2 + (a[2] - b[2])^2 + (a[3] - b[3])^2)
-
-	# Errore globale: la distanza massima dalla soluzione esatta su [-1, 1]
-	function errore_globale(passo::P, n) where {P}
-		E = 0.0
-		for lato in (1.0, -1.0)
-			ts, ys = risolvi(passo, lato, n)
-			for j in eachindex(ts)
-				E = max(E, distanza(ys[j], esatta(ts[j])))
-			end
-		end
-		return E
-	end
-
-	# Le due metà unite in ordine da t = -1 a t = 1: tempi e valori di w
-	function curva(passo::P, n) where {P}
-		t₋, y₋ = risolvi(passo, -1.0, n)
-		t₊, y₊ = risolvi(passo, 1.0, n)
-		t, w = zeros(2n + 1), zeros(2n + 1)
-		for j in 0:n
-			t[n+1-j], w[n+1-j] = t₋[j+1], y₋[j+1][1]
-			t[n+1+j], w[n+1+j] = t₊[j+1], y₊[j+1][1]
-		end
-		return t, w
-	end
-end</code></pre></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-266a4b65-c1b3-41d9-820b-58d2df297c44">grafico (generic function with 1 method)</pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-aa1c47cb-1f42-4bf7-bd44-dabc6f0b865c"><div class="markdown"><h2 id="Prova-tu">Prova tu</h2>
-<p>Scegli il <strong>numero di passi</strong> <span class="tex">$n$</span> per arrivare da <span class="tex">$t &#61; 0$</span> a <span class="tex">$t &#61; 1$</span> &#40;lo stesso verso <span class="tex">$t &#61; -1$</span>&#41;: il passo è <span class="tex">$h &#61; 1/n$</span>. Con pochi passi Eulero si stacca dalla curva esatta; RK2 resta attaccato molto più a lungo.</p>
+	return E
+end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-aa1c47cb-1f42-4bf7-bd44-dabc6f0b865c"><div class="markdown"><h2 id="4.-Esperimento">4. Esperimento</h2>
+<p>Numero di passi <span class="tex">$n$</span> in ciascun verso &#40;passo <span class="tex">$h &#61; 1/n$</span>&#41;:</p>
 </div></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-65746d96-7f70-48a0-a388-7ad2a2516774"><bond def="n" unique_id="etenpizwnsuc"><input type='range' min='1' max='7' value='3'><script data-therapy-rerun>(function(){"use strict";const currentScript=document.currentScript;let __invalidate;const invalidation=new Promise(function(resolve){__invalidate=resolve;});window.addEventListener('therapy:router:before-swap',function(){__invalidate();},{once:true});const getPublishedObject=window.__snapNoopPub;const html=window.__snapHtml,Generators=window.__snapGenerators;const __run=async function(){
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-65746d96-7f70-48a0-a388-7ad2a2516774"><bond def="n" unique_id="vqezsthqzyjx"><input type='range' min='1' max='7' value='3'><script data-therapy-rerun>(function(){"use strict";const currentScript=document.currentScript;let __invalidate;const invalidation=new Promise(function(resolve){__invalidate=resolve;});window.addEventListener('therapy:router:before-swap',function(){__invalidate();},{once:true});const getPublishedObject=window.__snapNoopPub;const html=window.__snapHtml,Generators=window.__snapGenerators;const __run=async function(){
 
 					const input_el = currentScript.previousElementSibling
 					const output_el = currentScript.nextElementSibling
@@ -2063,18 +2050,15 @@ end</code></pre></div>
     					margin-left: 3px;
     					transform: translateY(-4px);
     					display: inline-block;'>8</output></bond></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-28f315aa-cddc-4422-933b-019e06e97132"></pluto-output><pre class="pl-code"><code class="pl-jl">begin
-	t, w_eulero = curva(passo_eulero, n)
-	_, w_rk2 = curva(passo_heun, n)
-end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-28f315aa-cddc-4422-933b-019e06e97132"></pluto-output></div>
 <div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-9c40b6a3-2d19-4a2f-8959-73f3d01efa94"></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-6a101e2d-1053-43ba-9853-8ace6ad5f017"><p style="font-family:'Source Serif 4',Georgia,serif;font-size:1.1rem">Errore massimo su [−1, 1] con h = 1/8: <strong style="color:#1d4a7a">Eulero 0.0939</strong>, <strong style="color:#c8102e">RK2 0.00396</strong>. RK2 sbaglia 24 volte meno.</p></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-df94d10f-9a78-4fab-baca-333f7b6466bf"><div class="markdown"><h2 id="Quanto-migliora-dimezzando-il-passo">Quanto migliora dimezzando il passo</h2>
-<p>L&#39;errore di un solo passo è <span class="tex">$O&#40;h^2&#41;$</span> per Eulero e <span class="tex">$O&#40;h^3&#41;$</span> per RK2. Per arrivare in fondo servono <span class="tex">$1/h$</span> passi, e gli errori si sommano: l&#39;errore globale è <span class="tex">$O&#40;h&#41;$</span> per Eulero e <span class="tex">$O&#40;h^2&#41;$</span> per RK2. In un grafico logaritmico sono due rette, di pendenza 1 e 2: a ogni dimezzamento del passo, Eulero sbaglia la metà e RK2 un quarto.</p>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-6a101e2d-1053-43ba-9853-8ace6ad5f017"><p style="font-family:'Source Serif 4',Georgia,serif;font-size:1.05rem;line-height:1.5">Errore globale con h = 1/8: <strong style="color:#1d4a7a">Eulero 0.0939</strong>, <strong style="color:#c8102e">Heun 0.00396</strong>. Rapporto Eulero/Heun: 24.</p></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-df94d10f-9a78-4fab-baca-333f7b6466bf"><div class="markdown"><h2 id="5.-Ordine-di-convergenza">5. Ordine di convergenza</h2>
+<p>Raddoppiando <span class="tex">$n$</span>, l&#39;errore di Eulero si dimezza e quello di Heun si riduce di un fattore quattro. In scala bilogaritmica <span class="tex">$E&#40;h&#41;$</span> è una retta di pendenza pari all&#39;ordine del metodo: 1 per Eulero, 2 per Heun. Il grafico seguente copre <span class="tex">$h$</span> da <span class="tex">$1/2$</span> a <span class="tex">$1/16384$</span>.</p>
 </div></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-5b3a5d82-f34d-46a6-b8cc-4237ef01cc65"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" style="max-width:100%;height:auto;font-family:'Source Serif 4',Georgia,serif" role="img"><text x="64" y="20" font-size="15" font-weight="700" fill="#1a1a1a">Errore globale in funzione del passo</text><rect x="64" y="34" width="560" height="320" fill="none" stroke="#1a1a1a" stroke-width="1.2"/><line x1="94.68315903479294" x2="94.68315903479294" y1="354" y2="359" stroke="#1a1a1a"/><text x="94.68315903479294" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="237.7816000453255" x2="237.7816000453255" y1="354" y2="359" stroke="#1a1a1a"/><text x="237.7816000453255" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="380.880041055858" x2="380.880041055858" y1="354" y2="359" stroke="#1a1a1a"/><text x="380.880041055858" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="523.9784820663906" x2="523.9784820663906" y1="354" y2="359" stroke="#1a1a1a"/><text x="523.9784820663906" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="337.1714207627047" y2="337.1714207627047" stroke="#1a1a1a"/><text x="56" y="341.1714207627047" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-9</tspan></text><line x1="59" x2="64" y1="303.49253219797885" y2="303.49253219797885" stroke="#1a1a1a"/><text x="56" y="307.49253219797885" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-8</tspan></text><line x1="59" x2="64" y1="269.813643633253" y2="269.813643633253" stroke="#1a1a1a"/><text x="56" y="273.813643633253" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-7</tspan></text><line x1="59" x2="64" y1="236.1347550685271" y2="236.1347550685271" stroke="#1a1a1a"/><text x="56" y="240.1347550685271" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-6</tspan></text><line x1="59" x2="64" y1="202.45586650380122" y2="202.45586650380122" stroke="#1a1a1a"/><text x="56" y="206.45586650380122" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-5</tspan></text><line x1="59" x2="64" y1="168.77697793907535" y2="168.77697793907535" stroke="#1a1a1a"/><text x="56" y="172.77697793907535" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="59" x2="64" y1="135.09808937434948" y2="135.09808937434948" stroke="#1a1a1a"/><text x="56" y="139.09808937434948" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="59" x2="64" y1="101.41920080962359" y2="101.41920080962359" stroke="#1a1a1a"/><text x="56" y="105.41920080962359" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="59" x2="64" y1="67.74031224489772" y2="67.74031224489772" stroke="#1a1a1a"/><text x="56" y="71.74031224489772" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="34.061423680171856" y2="34.061423680171856" stroke="#1a1a1a"/><text x="56" y="38.061423680171856" font-size="12" text-anchor="end" fill="#1a1a1a">1</text><text x="344.0" y="394" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">passo h</text><text transform="translate(14 194.0) rotate(-90)" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">errore massimo</text><polyline fill="none" stroke="#1d4a7a" stroke-width="1.8" points="624.0,51.14285714285717 580.9230769230769,59.61672779915898 537.8461538461538,68.65324993971365 494.7692307692307,78.15931933263215 451.6923076923077,87.95929152237505 408.61538461538464,97.92262909054915 365.53846153846155,107.9719832551155 322.46153846153845,118.06546039045051 279.38461538461536,128.18128175430297 236.3076923076923,138.3083464392855 193.2307692307692,148.4410506525092 150.1538461538462,158.5765791048583 107.0769230769231,168.71352079701919 64.0,178.85116938710837 "/><line x1="76" x2="98" y1="46" y2="46" stroke="#1d4a7a" stroke-width="2.4"/><text x="104" y="50" font-size="12" fill="#1a1a1a">Eulero</text><polyline fill="none" stroke="#c8102e" stroke-width="1.8" points="624.0,77.5569465846325 580.9230769230769,95.83061827844017 537.8461538461538,114.98364718289844 494.7692307692307,134.67892223851206 451.6923076923077,154.66158028390575 408.61538461538464,174.79064309538438 365.53846153846155,194.9934023513366 322.46153846153845,215.23310922861862 279.38461538461536,235.49131168231338 236.3076923076923,255.75876687170918 193.2307692307692,276.03084994214265 150.1538461538462,296.30524671641246 107.0769230769231,316.58079579993813 64.0,336.85714285714283 "/><line x1="76" x2="98" y1="64" y2="64" stroke="#c8102e" stroke-width="2.4"/><text x="104" y="68" font-size="12" fill="#1a1a1a">RK2</text></svg></pluto-output></div>
-<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-242a28ab-2789-4221-86d8-a97b17d112fa"><div class="markdown"><h2 id="Da-dove-viene">Da dove viene</h2>
-<p>È la versione per il blog dell&#39;elaborato d&#39;esame di <em>Metodi statistici e computazionali</em> &#40;Fisica, Università del Salento&#41;. L&#39;originale usa <code>StaticArrays</code>, <code>Plots</code>, più thread e confronta anche la precisione singola e doppia; qui il codice è riscritto in Julia puro e semplificato perché possa girare nel browser, compilato in WebAssembly con <a href="https://github.com/GroupTherapyOrg/Snapshot.jl">Snapshot.jl</a>.</p>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-5b3a5d82-f34d-46a6-b8cc-4237ef01cc65"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" style="max-width:100%;height:auto;font-family:'Source Serif 4',Georgia,serif" role="img"><text x="64" y="20" font-size="15" font-weight="700" fill="#1a1a1a">Errore globale in funzione del passo</text><rect x="64" y="34" width="560" height="320" fill="none" stroke="#1a1a1a" stroke-width="1.2"/><line x1="94.68315903479294" x2="94.68315903479294" y1="354" y2="359" stroke="#1a1a1a"/><text x="94.68315903479294" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="237.7816000453255" x2="237.7816000453255" y1="354" y2="359" stroke="#1a1a1a"/><text x="237.7816000453255" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="380.880041055858" x2="380.880041055858" y1="354" y2="359" stroke="#1a1a1a"/><text x="380.880041055858" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="523.9784820663906" x2="523.9784820663906" y1="354" y2="359" stroke="#1a1a1a"/><text x="523.9784820663906" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="337.1714207627047" y2="337.1714207627047" stroke="#1a1a1a"/><text x="56" y="341.1714207627047" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-9</tspan></text><line x1="59" x2="64" y1="303.49253219797885" y2="303.49253219797885" stroke="#1a1a1a"/><text x="56" y="307.49253219797885" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-8</tspan></text><line x1="59" x2="64" y1="269.813643633253" y2="269.813643633253" stroke="#1a1a1a"/><text x="56" y="273.813643633253" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-7</tspan></text><line x1="59" x2="64" y1="236.1347550685271" y2="236.1347550685271" stroke="#1a1a1a"/><text x="56" y="240.1347550685271" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-6</tspan></text><line x1="59" x2="64" y1="202.45586650380122" y2="202.45586650380122" stroke="#1a1a1a"/><text x="56" y="206.45586650380122" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-5</tspan></text><line x1="59" x2="64" y1="168.77697793907535" y2="168.77697793907535" stroke="#1a1a1a"/><text x="56" y="172.77697793907535" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="59" x2="64" y1="135.09808937434948" y2="135.09808937434948" stroke="#1a1a1a"/><text x="56" y="139.09808937434948" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="59" x2="64" y1="101.41920080962359" y2="101.41920080962359" stroke="#1a1a1a"/><text x="56" y="105.41920080962359" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="59" x2="64" y1="67.74031224489772" y2="67.74031224489772" stroke="#1a1a1a"/><text x="56" y="71.74031224489772" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="34.061423680171856" y2="34.061423680171856" stroke="#1a1a1a"/><text x="56" y="38.061423680171856" font-size="12" text-anchor="end" fill="#1a1a1a">1</text><text x="344.0" y="394" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">passo h</text><text transform="translate(14 194.0) rotate(-90)" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">errore globale</text><polyline fill="none" stroke="#1d4a7a" stroke-width="1.8" points="624.0,51.14285714285717 580.9230769230769,59.61672779915898 537.8461538461538,68.65324993971365 494.7692307692307,78.15931933263215 451.6923076923077,87.95929152237505 408.61538461538464,97.92262909054915 365.53846153846155,107.9719832551155 322.46153846153845,118.06546039045051 279.38461538461536,128.18128175430297 236.3076923076923,138.3083464392855 193.2307692307692,148.4410506525092 150.1538461538462,158.5765791048583 107.0769230769231,168.71352079701919 64.0,178.85116938710837 "/><line x1="76" x2="98" y1="46" y2="46" stroke="#1d4a7a" stroke-width="2.4"/><text x="104" y="50" font-size="12" fill="#1a1a1a">Eulero</text><polyline fill="none" stroke="#c8102e" stroke-width="1.8" points="624.0,77.5569465846325 580.9230769230769,95.83061827844017 537.8461538461538,114.98364718289844 494.7692307692307,134.67892223851206 451.6923076923077,154.66158028390575 408.61538461538464,174.79064309538438 365.53846153846155,194.9934023513366 322.46153846153845,215.23310922861862 279.38461538461536,235.49131168231338 236.3076923076923,255.75876687170918 193.2307692307692,276.03084994214265 150.1538461538462,296.30524671641246 107.0769230769231,316.58079579993813 64.0,336.85714285714283 "/><line x1="76" x2="98" y1="64" y2="64" stroke="#c8102e" stroke-width="2.4"/><text x="104" y="68" font-size="12" fill="#1a1a1a">Heun (RK2)</text></svg></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-242a28ab-2789-4221-86d8-a97b17d112fa"><div class="markdown"><h2 id="Nota">Nota</h2>
+<p>Versione ridotta dell&#39;elaborato d&#39;esame di <em>Metodi statistici e computazionali</em> &#40;corso di laurea in Fisica, Università del Salento&#41;. L&#39;elaborato originale impiega <code>StaticArrays</code>, <code>Plots</code> e il calcolo multithread, e analizza anche l&#39;errore di arrotondamento in precisione singola e doppia. Questa versione usa solo Julia di base e grafici SVG, così da poter essere compilata in WebAssembly con <a href="https://github.com/GroupTherapyOrg/Snapshot.jl">Snapshot.jl</a>.</p>
 </div></pluto-output></div>
 </main>
 <script id="snapshot-file-protocol-warning">

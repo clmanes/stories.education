@@ -18,9 +18,8 @@ for nome in nomi
     mkpath(uscita)
     @info "Esporto $nome"
     export_notebook(sorgente; output_dir = uscita, theme_picker = false)
-    # La pagina diventa /notebook/<nome>/; il sorgente resta scaricabile accanto
+    # La pagina diventa /notebook/<nome>/
     mv(joinpath(uscita, nome * ".html"), joinpath(uscita, "index.html"))
-    cp(sorgente, joinpath(uscita, nome * ".jl"))
     copertura = joinpath(uscita, nome * ".islands", "coverage.json")
     isfile(copertura) && println(nome, ": ", read(copertura, String))
     for f in ("report.json", "coverage.json")   # diagnostica, non serve online

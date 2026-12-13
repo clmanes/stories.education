@@ -1,7 +1,7 @@
 ---
-title: "Ciao, Julia"
+title: "Julia per il calcolo scientifico: Eulero e Runge-Kutta a confronto"
 date: 2026-12-13T01:30:00+01:00
-description: "Mi sono iscritto a Fisica e per l'esame di Metodi statistici e computazionali ho scelto un linguaggio nuovo. Cosa mi ha dato Julia, cosa mi è costato, e l'elaborato da eseguire nel browser."
+description: "Un'introduzione a Julia attraverso un elaborato d'esame di Fisica: integrazione numerica di un'equazione differenziale con i metodi di Eulero e RK2, ordine di convergenza, errore di arrotondamento. Con il notebook eseguibile nel browser."
 discipline: [matematica, scienza, tecnologia]
 tags: [julia, equazioni differenziali, metodi numerici, pluto]
 math: true
@@ -10,29 +10,46 @@ image: soluzione.png
 imageAlt: "Soluzione numerica di un'equazione differenziale con i metodi di Eulero e RK2, confrontata con la soluzione esatta."
 ---
 
-Mi sono appena iscritto alla facoltà di Fisica, all'Università del Salento. Il primo esame con un computer di mezzo è stato *Metodi statistici e computazionali*, e per svolgere l'elaborato ho deciso di usare un linguaggio che non avevo mai usato: Julia.
+Dopo la laurea in Ingegneria informatica ho deciso di iscrivermi al corso di laurea in Fisica dell'Università del Salento. Al secondo anno, l'esame di *Metodi statistici e computazionali* prevede un elaborato di calcolo numerico. Per svolgerlo ho scelto un linguaggio che non avevo mai utilizzato: Julia.
 
-Questo è il primo post del blog, e parte da lì: che cos'è Julia, che cosa ci ho fatto, dove mi ha aiutato e dove no. In fondo c'è l'elaborato, che puoi eseguire nel browser senza installare niente.
+Questo articolo presenta il linguaggio attraverso quell'elaborato, ne discute i punti di forza e i limiti emersi nel lavoro e rende disponibile il codice, eseguibile direttamente nel browser.
 
-## Che cos'è Julia
+## Il linguaggio
 
-Julia è un linguaggio open source pensato per il calcolo scientifico, nato al MIT e arrivato alla versione 1.0 nel 2018. Si scrive come un linguaggio di scripting, con la sintassi corta di Python o MATLAB, ma il codice viene compilato in codice macchina la prima volta che lo esegui. Il risultato è che un ciclo `for` scritto in modo ovvio va veloce quasi quanto in C, senza doverlo riscrivere in un altro linguaggio.
+Julia è un linguaggio open source per il calcolo scientifico, sviluppato al MIT da Jeff Bezanson, Stefan Karpinski, Viral Shah e Alan Edelman, presentato nel 2012 e giunto alla versione 1.0 nel 2018. Il suo obiettivo dichiarato è superare il cosiddetto *problema dei due linguaggi*: prototipare in un linguaggio interpretato e produttivo (Python, MATLAB, R) e riscrivere le parti critiche in un linguaggio compilato (C, Fortran).
 
-## L'esercizio
+Due scelte di progetto lo rendono possibile:
 
-La traccia chiedeva di risolvere al computer un'equazione differenziale di cui si conosce già la soluzione esatta, così da poter misurare quanto sbagliano i metodi numerici:
+- **Compilazione just-in-time.** Ogni funzione viene compilata in codice macchina, tramite LLVM, alla prima chiamata e per i tipi concreti degli argomenti ricevuti. Un ciclo scritto in forma elementare raggiunge prestazioni confrontabili con quelle del C, senza necessità di vettorizzare.
+- **Dispatch multiplo.** Il metodo da eseguire viene scelto in base ai tipi di *tutti* gli argomenti. Lo stesso codice generico produce così implementazioni specializzate per `Float32`, `Float64`, numeri complessi o tipi definiti dall'utente.
+
+## Il problema
+
+La traccia richiede di integrare numericamente un problema di Cauchy del terzo ordine di cui è nota la soluzione analitica, in modo da poter misurare con esattezza l'errore dei metodi:
 
 $$
-w''' - w = 0, \qquad w(0) = 1,\ w'(0) = 0,\ w''(0) = 0,
+\dddot w - w = 0, \qquad w(0) = 1,\quad \dot w(0) = 0,\quad \ddot w(0) = 0,
 $$
 
 $$
-w(t) = \frac{1}{3}e^{t} + \frac{2}{3}e^{-t/2}\cos\!\left(\frac{\sqrt 3}{2}\,t\right).
+w(t) = \frac{1}{3}e^{t} + \frac{2}{3}e^{-t/2}\cos\!\left(\frac{\sqrt 3}{2}\,t\right), \qquad t \in [-1, 1].
 $$
 
-Va risolta sull'intervallo \([-1, 1]\) con due metodi, Eulero e Runge-Kutta del secondo ordine (RK2), confrontando l'errore che commettono a ogni passo e quello accumulato in funzione del passo \(h\).
+Si devono impiegare il metodo di Eulero esplicito e i metodi di Runge-Kutta del secondo ordine (RK2), confrontando l'errore locale e l'errore globale al variare del passo \(h\).
 
-Il primo trucco è trasformare un'equazione del terzo ordine in tre equazioni del primo: lo stato è il vettore \(\mathbf y = (w, w', w'')\) e l'equazione diventa \(\mathbf y' = A\,\mathbf y\), con una matrice \(A\) che sposta le componenti di un posto. In Julia, con il pacchetto `StaticArrays`, è quasi la stessa scrittura:
+### Riduzione a sistema del primo ordine
+
+Introducendo il vettore di stato \(\mathbf y = (w, \dot w, \ddot w)\), l'equazione diventa il sistema lineare a coefficienti costanti
+
+$$
+\dot{\mathbf y} = A\,\mathbf y, \qquad
+A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{pmatrix}, \qquad
+\mathbf y(0) = (1, 0, 0),
+$$
+
+la cui soluzione esatta è \(\mathbf y(t) = e^{tA}\,\mathbf y(0)\). Poiché la condizione iniziale è assegnata nel punto medio dell'intervallo, l'integrazione si scompone in due problemi di Cauchy che partono da \(t = 0\): uno in avanti su \([0, 1]\) con passo \(h\), uno all'indietro su \([-1, 0]\) con passo \(-h\).
+
+Con il pacchetto `StaticArrays`, che alloca vettori e matrici di dimensione fissa sullo stack, la trascrizione in Julia è pressoché letterale. `FP` è il tipo in virgola mobile scelto per l'intero calcolo:
 
 ```julia
 const A = @SMatrix [0 1 0;
@@ -42,7 +59,25 @@ const A = @SMatrix [0 1 0;
 𝐅(t, 𝐲) = A * 𝐲
 ```
 
-I due metodi sono una riga e quattro righe. Eulero segue la tangente; Heun, uno dei metodi RK2, fa un passo di prova e usa la media delle due pendenze:
+### I metodi
+
+Il metodo di Eulero approssima la soluzione lungo la tangente:
+
+$$
+\mathbf y_{j+1} = \mathbf y_j + h\,\mathbf F(t_j, \mathbf y_j).
+$$
+
+Il metodo di Heun, uno dei metodi RK2, valuta la pendenza all'inizio e alla fine di un passo di Eulero di prova e ne fa la media:
+
+$$
+\begin{aligned}
+\mathbf k_0 &= h\,\mathbf F(t_j, \mathbf y_j), \\
+\mathbf k_1 &= h\,\mathbf F(t_j + h,\ \mathbf y_j + \mathbf k_0), \\
+\mathbf y_{j+1} &= \mathbf y_j + \tfrac12(\mathbf k_0 + \mathbf k_1).
+\end{aligned}
+$$
+
+Per un sistema lineare a coefficienti costanti tutti i metodi RK2 producono la stessa matrice di passo, \(I + hA + \tfrac{h^2}{2}A^2\): lo sviluppo di Taylor di \(e^{hA}\) troncato al secondo ordine. Il codice riproduce le formule riga per riga:
 
 ```julia
 passo_eulero(t, 𝐲, h) = 𝐲 + h * 𝐅(t, 𝐲)
@@ -54,11 +89,17 @@ function passo_heun(t, 𝐲, h)
 end
 ```
 
-{{< figura src="soluzione.png" larga="pagina" alt="Tre grafici affiancati: w, la sua derivata prima e la seconda tra −1 e 1. La curva esatta è nera, i punti di RK2 ci stanno sopra, quelli di Eulero se ne staccano verso gli estremi." caption="Fig. 1 — Con passo \\(h = 1/8\\) i punti di RK2 (arancio) stanno sulla curva esatta; quelli di Eulero (blu) se ne allontanano man mano che ci si allontana da \\(t = 0\\)." >}}
+{{< figura src="soluzione.png" larga="pagina" alt="Tre grafici affiancati: w, la sua derivata prima e la seconda tra −1 e 1. La curva esatta è nera, i punti di RK2 ci stanno sopra, quelli di Eulero se ne staccano verso gli estremi." caption="Fig. 1 — Soluzione con passo \\(h = 1/8\\) per \\(w\\) e le sue prime due derivate. I punti di RK2 (arancio) giacciono sulla curva esatta; quelli di Eulero (blu) se ne discostano in misura crescente allontanandosi da \\(t = 0\\)." >}}
 
-## Quanto sbagliano
+## Ordine di convergenza
 
-L'errore di un singolo passo è proporzionale a \(h^2\) per Eulero e a \(h^3\) per RK2. Per attraversare l'intervallo servono circa \(1/h\) passi, e gli errori si sommano: l'errore finale è proporzionale a \(h\) per Eulero e a \(h^2\) per RK2. Dimezzando il passo, Eulero sbaglia la metà, RK2 un quarto. Ecco i numeri, calcolati con il codice del notebook:
+L'errore locale di troncamento, cioè l'errore introdotto da un singolo passo a partire dalla soluzione esatta, è \(O(h^2)\) per Eulero e \(O(h^3)\) per RK2. Per percorrere un intervallo di lunghezza fissata occorrono \(N \propto 1/h\) passi, e gli errori locali si accumulano: l'errore globale
+
+$$
+E(h) = \max_j \bigl\lVert \mathbf y_j - \mathbf y(t_j) \bigr\rVert
+$$
+
+risulta \(O(h)\) per Eulero e \(O(h^2)\) per RK2. I metodi sono quindi rispettivamente del primo e del secondo ordine: dimezzando il passo, l'errore di Eulero si dimezza e quello di RK2 si riduce di un fattore quattro. I valori seguenti, calcolati in `Float64` con il codice del notebook, confermano la previsione:
 
 ```output
 h = 1/8    Eulero 9.39e-02   RK2 3.96e-03
@@ -67,39 +108,47 @@ h = 1/32   Eulero 2.51e-02   RK2 2.62e-04
 h = 1/64   Eulero 1.27e-02   RK2 6.63e-05
 ```
 
-{{< figura src="errore_globale.png" larga="colonna" alt="Grafico logaritmico dell'errore globale in funzione del passo: due rette, quella di Eulero con pendenza 1 e quella di RK2 con pendenza 2." caption="Fig. 2 — In scala logaritmica l'errore globale è una retta: pendenza 1 per Eulero, pendenza 2 per RK2." >}}
+{{< figura src="errore_globale.png" larga="colonna" alt="Grafico logaritmico dell'errore globale in funzione del passo: due rette, quella di Eulero con pendenza 1 e quella di RK2 con pendenza 2." caption="Fig. 2 — Errore globale in scala bilogaritmica. Le rette hanno pendenza 1 (Eulero) e 2 (RK2), pari all'ordine dei metodi." >}}
 
-C'è però un limite che la teoria dei metodi non vede. Il computer rappresenta i numeri con un numero finito di cifre, e a ogni passo arrotonda. Con passi piccolissimi i passi diventano milioni e gli arrotondamenti si accumulano: sotto una certa soglia l'errore **risale**. In Julia per vederlo basta cambiare un tipo: lo stesso codice gira in `Float64` (circa 16 cifre) o in `Float32` (circa 7), perché nell'elaborato tutto dipende da una sola variabile:
+## Errore di arrotondamento
+
+L'analisi precedente presuppone un'aritmetica esatta. In virgola mobile ogni operazione introduce un errore relativo dell'ordine dell'epsilon di macchina \(\varepsilon\): circa \(1{,}2 \times 10^{-7}\) in `Float32` e \(2{,}2 \times 10^{-16}\) in `Float64`. Poiché il numero di passi cresce come \(1/h\), l'errore complessivo si può modellare come
+
+$$
+E(h) \approx C\,h^{p} + \frac{c\,\varepsilon}{h},
+$$
+
+con \(p\) ordine del metodo. Il primo termine decresce con \(h\), il secondo cresce: esiste un passo ottimale \(h^\ast \propto \varepsilon^{1/(p+1)}\), al di sotto del quale ridurre il passo peggiora il risultato. Il passo ottimale è tanto più grande quanto più alto è l'ordine del metodo.
+
+Il dispatch multiplo rende questa verifica immediata. Le funzioni dell'elaborato non dichiarano il tipo numerico su cui operano, e l'intero calcolo dipende da una sola definizione:
 
 ```julia
 FP = usa_fp32 ? Float32 : Float64
 ```
 
-{{< figura src="errore_arrotondamento.png" larga="colonna" alt="Errore globale in Float32 e Float64 al variare del passo: in Float64 le rette continuano a scendere, in Float32 l'errore tocca un minimo e poi risale." caption="Fig. 3 — In `Float32` (punti) l'errore scende finché l'arrotondamento non prende il sopravvento, poi risale. In `Float64` (tratteggio), nello stesso intervallo, continua a scendere." >}}
+{{< figura src="errore_arrotondamento.png" larga="colonna" alt="Errore globale in Float32 e Float64 al variare del passo: in Float64 le rette continuano a scendere, in Float32 l'errore tocca un minimo e poi risale." caption="Fig. 3 — In `Float32` (punti) l'errore raggiunge un minimo, intorno a \\(h \\approx 10^{-3}\\) per RK2 e \\(h \\approx 3 \\times 10^{-5}\\) per Eulero, poi risale per effetto dell'arrotondamento. In `Float64` (tratteggio) l'errore continua a decrescere in tutto l'intervallo considerato." >}}
 
 ## Vantaggi
 
-- **Il codice somiglia alla matematica.** Posso chiamare le variabili \(\mathbf y_0\), \(\mathbf k_1\), \(\omega\) come sul quaderno (nell'editor si scrivono `\bfy`, `\_0` più Tab), e scrivere `2x` al posto di `2 * x`. Per un esame in cui il codice va letto insieme alle formule, è un vantaggio reale.
-- **È veloce senza fatica.** I cicli scritti nel modo più semplice girano a velocità da linguaggio compilato. Non ho dovuto vettorizzare niente né passare a C per le parti lente.
-- **Lo stesso codice per tipi diversi.** Le funzioni non dicono se lavorano con `Float32`, `Float64` o altro: Julia le compila per il tipo che arriva. È quello che ha reso lo studio dell'arrotondamento una riga sola.
-- **Un ecosistema scientifico serio.** Per le equazioni differenziali c'è `DifferentialEquations.jl`, per i grafici `Plots`, per le grandezze con incertezza `Measurements`, per le unità di misura `Unitful`.
-- **Pluto.** I notebook di Pluto sono reattivi: cambi un valore e si ricalcola tutto ciò che ne dipende. Il file è un normale script Julia, e tiene dentro di sé l'elenco dei pacchetti con le versioni, quindi chi lo apre ottiene lo stesso ambiente.
-- **Il parallelismo è nel linguaggio.** Con `Threads.@spawn` ho fatto girare in parallelo le due metà dell'intervallo e i diversi passi, senza librerie esterne.
+- **Notazione vicina a quella matematica.** Gli identificatori Unicode (\(\mathbf y_0\), \(\mathbf k_1\), \(\omega\)), inseriti negli editor con sequenze in stile LaTeX come `\bfy` e `\_0` seguite da Tab, e la moltiplicazione implicita (`2x`) permettono di confrontare il codice con le formule riga per riga. In un elaborato che si valuta leggendo entrambi, è un vantaggio concreto.
+- **Prestazioni senza riscrittura.** Il codice scritto nella forma più diretta, cicli compresi, viene compilato in codice macchina efficiente: non è stato necessario vettorizzare né delegare parti del calcolo ad altri linguaggi.
+- **Codice generico.** Grazie al dispatch multiplo, lo stesso codice è stato eseguito in precisione singola e doppia senza modifiche, rendendo lo studio dell'arrotondamento una variazione di una sola riga.
+- **Ecosistema scientifico.** Sono disponibili librerie mature per le equazioni differenziali (`DifferentialEquations.jl`), i grafici (`Plots.jl`), la propagazione delle incertezze (`Measurements.jl`) e le unità di misura (`Unitful.jl`).
+- **Notebook reattivi e riproducibili.** In Pluto la modifica di una cella provoca il ricalcolo di tutte le celle che ne dipendono, eliminando gli stati inconsistenti tipici dei notebook tradizionali. Il file è uno script Julia valido che incorpora l'elenco dei pacchetti con le relative versioni, e garantisce così un ambiente riproducibile.
+- **Parallelismo nativo.** Con `Threads.@spawn` l'elaborato esegue in parallelo le due semi-integrazioni, i diversi metodi e i diversi passi, senza librerie esterne.
 
 ## Svantaggi
 
-- **La prima volta è lenta.** Ogni sessione nuova compila il codice e i pacchetti prima di eseguirli. La prima apertura del notebook richiede qualche minuto, e anche il primo grafico si fa aspettare. Dopo, è veloce.
-- **Meno materiale in giro.** Rispetto a Python ci sono meno tutorial, meno risposte già scritte e pochissimo in italiano. Quando qualcosa non va, tocca leggere la documentazione.
-- **Gli errori sono lunghi.** Un errore di tipo produce messaggi pieni di tipi parametrici, difficili da leggere all'inizio.
-- **Gli indici partono da 1.** Comodo per chi viene dalla matematica, una trappola continua per chi viene da C o Python.
-- **I simboli Unicode vanno digitati.** Fuori da un editor che conosce le scorciatoie, \(\mathbf y_0\) è scomodo da scrivere.
+- **Latenza della prima esecuzione.** La compilazione just-in-time ha un costo all'avvio di ogni sessione: la prima apertura del notebook richiede alcuni minuti, e anche la prima chiamata di ogni funzione è sensibilmente più lenta delle successive.
+- **Documentazione e comunità più ridotte.** Rispetto a Python sono disponibili meno guide e meno risposte a problemi comuni, e i materiali in lingua italiana sono pochi. La documentazione ufficiale resta la fonte principale.
+- **Messaggi di errore prolissi.** Gli errori di tipo producono tracce che espongono tipi parametrici complessi, di difficile lettura per chi inizia.
+- **Indicizzazione a partire da 1.** È coerente con la notazione matematica, ma è una fonte ricorrente di errori per chi proviene da C o Python.
+- **Inserimento dei simboli Unicode.** Al di fuori di un editor che supporta le sequenze di completamento, gli identificatori come \(\mathbf y_0\) sono scomodi da digitare.
 
-## Prova tu
+## Il notebook eseguibile
 
-Ho riscritto l'elaborato in una versione per il blog: stesso esercizio, codice in Julia puro e grafici disegnati in SVG, compilati in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl). Gira nel browser, senza installare Julia: sposti il cursore del passo e il grafico e gli errori si aggiornano.
+Per il blog ho preparato una versione ridotta dell'elaborato: lo stesso problema, riscritto in Julia senza dipendenze esterne e con grafici in SVG, compilato in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl). Il notebook viene eseguito interamente nel browser, senza installare Julia: al variare del numero di passi, il grafico della soluzione e gli errori vengono ricalcolati.
 
 {{< sfida >}}
-[**Apri il notebook interattivo**](/notebook/eulero-rk2/). Quanti passi servono a RK2 per sbagliare meno di un millesimo? E Eulero, con i passi che offre il cursore, ci arriva mai? Prova a stimare quanti gliene servirebbero, sapendo che il suo errore si dimezza a ogni raddoppio.
+[**Apri il notebook interattivo**](/notebook/eulero-rk2/). Determina il numero minimo di passi per cui l'errore globale di RK2 scende sotto \(10^{-3}\). Verifica poi che il metodo di Eulero non raggiunga questa soglia nell'intervallo offerto dal cursore, e stima, dall'ordine del metodo, quanti passi gli sarebbero necessari.
 {{< /sfida >}}
-
-Se vuoi eseguirlo sul tuo computer, servono Julia e Pluto. Ci sono la [versione per il blog](/notebook/eulero-rk2/eulero-rk2.jl), l'[elaborato originale](esame.jl) e il [PDF dell'elaborato](elaborato-esame.pdf), con tutta la teoria.

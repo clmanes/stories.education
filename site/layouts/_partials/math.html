@@ -1,9 +1,27 @@
-{{/* KaTeX, ospitato in static/katex, solo nelle pagine con `math: true`. */}}
+{{- /* KaTeX 0.16, ospitato in static/katex. Si carica da solo nelle pagine che
+  contengono formule ($$…$$, \[…\], \(…\)); `math: true` lo forza, `math: false` lo esclude.
+  Le macro comuni stanno qui sotto, in `macros`. */ -}}
 <link rel="stylesheet" href="/katex/katex.min.css">
 <script defer src="/katex/katex.min.js"></script>
-<script defer src="/katex/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.querySelector('main'), {delimiters: [
+<script defer src="/katex/contrib/copy-tex.min.js"></script>
+<script defer src="/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('main'), {
+  delimiters: [
     {left: '$$', right: '$$', display: true},
     {left: '\\[', right: '\\]', display: true},
     {left: '\\(', right: '\\)', display: false}
-  ]});"></script>
+  ],
+  ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
+  throwOnError: false,
+  errorColor: '#c8102e',
+  macros: {
+    '\\dddot': '{\\overset{\\cdots}{#1}}',
+    '\\R': '\\mathbb{R}',
+    '\\N': '\\mathbb{N}',
+    '\\Z': '\\mathbb{Z}',
+    '\\C': '\\mathbb{C}',
+    '\\dd': '\\mathop{}\\!\\mathrm{d}',
+    '\\vb': '\\mathbf{#1}',
+    '\\abs': '\\left\\lvert #1 \\right\\rvert',
+    '\\norm': '\\left\\lVert #1 \\right\\rVert'
+  }
+});"></script>

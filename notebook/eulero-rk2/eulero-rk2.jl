@@ -21,107 +21,141 @@ using PlutoUI
 
 # ╔═╡ 78466f54-d5fd-407b-93d6-d5bea95b65f9
 md"""
-# Eulero contro Runge-Kutta
+# Eulero e Runge-Kutta a confronto
 
-*Il notebook del post «Ciao, Julia» su [stories.education](https://stories.education/). Di Cosimo Luigi Manes.*
+*Notebook dell'articolo [«Julia per il calcolo scientifico: Eulero e Runge-Kutta a confronto»](https://stories.education/post/julia-per-la-fisica/), su stories.education. Cosimo Luigi Manes.*
 
-L'equazione differenziale ``w''' - w = 0``, con ``w(0) = 1``, ``w'(0) = 0``, ``w''(0) = 0``, ha la soluzione esatta
+Si considera il problema di Cauchy
+
+```math
+\overset{\cdots}{w} - w = 0, \qquad w(0) = 1,\quad \dot w(0) = 0,\quad \ddot w(0) = 0,
+```
+
+la cui soluzione esatta è
 
 ```math
 w(t) = \frac{1}{3}e^{t} + \frac{2}{3}e^{-t/2}\cos\!\left(\frac{\sqrt 3}{2}\,t\right).
 ```
 
-La risolviamo al computer su ``[-1, 1]`` con due metodi, Eulero e Runge-Kutta del secondo ordine (RK2), e guardiamo quanto sbagliano. Più in basso puoi cambiare il passo ``h``: il grafico e gli errori si aggiornano nel browser.
+Il problema viene integrato numericamente su ``[-1, 1]`` con il metodo di Eulero esplicito e con il metodo di Heun (Runge-Kutta del secondo ordine), e l'errore commesso viene confrontato con la soluzione esatta. Il notebook è compilato in WebAssembly: il numero di passi si sceglie con il cursore nella sezione *Esperimento* e i risultati vengono ricalcolati nel browser.
 """
 
 # ╔═╡ dd2ffd11-3bf8-4076-aa6b-a7f74485a3c0
 md"""
-## Da un'equazione del terzo ordine a tre del primo
+## 1. Riduzione a sistema del primo ordine
 
-I metodi numerici fanno un passo alla volta su equazioni del primo ordine. Chiamiamo ``y_1 = w``, ``y_2 = w'``, ``y_3 = w''``: l'equazione diventa
+Con il vettore di stato ``\mathbf y = (w, \dot w, \ddot w)`` l'equazione diventa ``\dot{\mathbf y} = \mathbf F(\mathbf y)``, con
 
 ```math
-y_1' = y_2, \qquad y_2' = y_3, \qquad y_3' = y_1 ,
+\mathbf F(y_1, y_2, y_3) = (y_2,\ y_3,\ y_1), \qquad \mathbf y(0) = (1, 0, 0).
 ```
 
-con ``(y_1, y_2, y_3) = (1, 0, 0)`` in ``t = 0``. In Julia lo stato è una tupla di tre numeri e la funzione ``F`` è una riga.
+Lo stato è rappresentato da una tupla di tre `Float64`: un tipo immutabile e di dimensione fissa, che non richiede allocazioni.
 """
 
 # ╔═╡ e0733be5-ea2d-4f9e-9352-b675bb7618a5
-begin
-	# Il sistema: la derivata di (w, w', w'') è (w', w'', w)
-	F(y) = (y[2], y[3], y[1])
+F(y) = (y[2], y[3], y[1]);
 
-	# Soluzione esatta e sue derivate, in forma chiusa
-	const ω = sqrt(3) / 2
-	function esatta(t)
-		e, s = exp(t) / 3, 2exp(-t / 2) / 3
-		c, sn = cos(ω * t), sin(ω * t)
-		return (e + s * c,
-		        e + s * (-c / 2 - ω * sn),
-		        e + s * (-c / 2 + ω * sn))
-	end
-end
+# ╔═╡ 508c8555-540e-4806-90a6-e2378757795d
+md"""
+La soluzione esatta del sistema, ``\mathbf y(t) = (w, \dot w, \ddot w)``, si ottiene derivando ``w(t)`` in forma chiusa, con ``\omega = \sqrt 3 / 2``:
+"""
+
+# ╔═╡ e6a90cc2-520d-4f4c-a906-b53b5722153a
+function esatta(t)
+	ω = sqrt(3) / 2
+	e, s = exp(t) / 3, 2exp(-t / 2) / 3
+	c, sn = cos(ω * t), sin(ω * t)
+	return (e + s * c,
+	        e + s * (-c / 2 - ω * sn),
+	        e + s * (-c / 2 + ω * sn))
+end;
 
 # ╔═╡ 258371a8-1bfa-43e0-a199-4ac3bc1a958b
 md"""
-## Due modi di fare un passo
+## 2. I metodi
 
-**Eulero** segue la tangente: ``y_{j+1} = y_j + h\,F(y_j)``.
+Per combinare le tuple si usa una funzione ausiliaria che calcola ``\mathbf a + k\,\mathbf b``:
+"""
 
-**RK2 (Heun)** fa un passo di prova, guarda la pendenza dove è arrivato e usa la media delle due pendenze.
+# ╔═╡ b123bfa7-7077-43d3-b755-a4dd67931e94
+somma(a, b, k) = (a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3]);
+
+# ╔═╡ 10c3f092-5a2c-48d2-81d2-b5471cf77142
+md"""
+**Eulero esplicito**: ``\mathbf y_{j+1} = \mathbf y_j + h\,\mathbf F(\mathbf y_j)``. Errore locale ``O(h^2)``, errore globale ``O(h)``.
+"""
+
+# ╔═╡ fd015252-f94e-435f-b02f-b84f94007b76
+passo_eulero(y, h) = somma(y, F(y), h);
+
+# ╔═╡ a3c9ae6b-6828-4969-8045-24f60dcc82ca
+md"""
+**Heun (RK2)**: ``\mathbf k_0 = \mathbf F(\mathbf y_j)``, ``\mathbf k_1 = \mathbf F(\mathbf y_j + h\,\mathbf k_0)``, ``\mathbf y_{j+1} = \mathbf y_j + \tfrac h2(\mathbf k_0 + \mathbf k_1)``. Errore locale ``O(h^3)``, errore globale ``O(h^2)``.
+"""
+
+# ╔═╡ 280e80b4-faf0-4b56-ad28-596654d6a522
+function passo_heun(y, h)
+	k₀ = F(y)
+	k₁ = F(somma(y, k₀, h))
+	return somma(y, somma(k₀, k₁, 1.0), h / 2)
+end;
+
+# ╔═╡ 7afe855e-d496-43cd-8c26-c276f5e13de7
+md"""
+## 3. Integrazione ed errore
+
+La condizione iniziale è assegnata in ``t = 0``, punto medio dell'intervallo: si integra in avanti fino a ``t = 1`` e all'indietro fino a ``t = -1``, con ``n`` passi in ciascun verso (``h = 1/n``). Il metodo viene passato come argomento; il parametro di tipo `P` fa sì che Julia compili una versione specializzata per ciascun metodo.
 """
 
 # ╔═╡ 913658df-4774-4a3c-8379-980f9a934756
-begin
-	somma(a, b, k) = (a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3])
-
-	passo_eulero(y, h) = somma(y, F(y), h)
-
-	function passo_heun(y, h)
-		k₀ = F(y)
-		k₁ = F(somma(y, k₀, h))
-		return somma(y, somma(k₀, k₁, 1.0), h / 2)
+function risolvi(passo::P, lato, n) where {P}
+	h = lato / n
+	ts = [h * j for j in 0:n]
+	ys = Vector{NTuple{3, Float64}}(undef, n + 1)
+	ys[1] = (1.0, 0.0, 0.0)
+	for j in 1:n
+		ys[j+1] = passo(ys[j], h)
 	end
+	return ts, ys
+end;
 
-	# n passi da t = 0 verso t = lato (1 oppure -1): tempi e stati
-	function risolvi(passo::P, lato, n) where {P}
-		h = lato / n
-		ts = [h * j for j in 0:n]
-		ys = Vector{NTuple{3, Float64}}(undef, n + 1)
-		ys[1] = (1.0, 0.0, 0.0)
-		for j in 1:n
-			ys[j+1] = passo(ys[j], h)
+# ╔═╡ a120fe99-a521-4bc5-a051-449d9b4cd8d3
+md"""
+L'errore globale è la massima distanza euclidea fra soluzione numerica ed esatta sui nodi di ``[-1, 1]``:
+
+```math
+E(h) = \max_j \bigl\lVert \mathbf y_j - \mathbf y(t_j) \bigr\rVert .
+```
+"""
+
+# ╔═╡ d3fa8f7d-3c96-414d-b862-25315964d087
+function errore_globale(passo::P, n) where {P}
+	distanza(a, b) = sqrt((a[1] - b[1])^2 +
+	                      (a[2] - b[2])^2 +
+	                      (a[3] - b[3])^2)
+	E = 0.0
+	for lato in (1.0, -1.0)
+		ts, ys = risolvi(passo, lato, n)
+		for j in eachindex(ts)
+			E = max(E, distanza(ys[j], esatta(ts[j])))
 		end
-		return ts, ys
 	end
+	return E
+end;
 
-	distanza(a, b) = sqrt((a[1] - b[1])^2 + (a[2] - b[2])^2 + (a[3] - b[3])^2)
-
-	# Errore globale: la distanza massima dalla soluzione esatta su [-1, 1]
-	function errore_globale(passo::P, n) where {P}
-		E = 0.0
-		for lato in (1.0, -1.0)
-			ts, ys = risolvi(passo, lato, n)
-			for j in eachindex(ts)
-				E = max(E, distanza(ys[j], esatta(ts[j])))
-			end
-		end
-		return E
+# ╔═╡ 687b3c3d-a866-4f4f-a482-98dc8152587f
+# Le due semi-integrazioni riunite in ordine da t = -1 a t = 1: nodi e valori di w
+function curva(passo::P, n) where {P}
+	t₋, y₋ = risolvi(passo, -1.0, n)
+	t₊, y₊ = risolvi(passo, 1.0, n)
+	t, w = zeros(2n + 1), zeros(2n + 1)
+	for j in 0:n
+		t[n+1-j], w[n+1-j] = t₋[j+1], y₋[j+1][1]
+		t[n+1+j], w[n+1+j] = t₊[j+1], y₊[j+1][1]
 	end
-
-	# Le due metà unite in ordine da t = -1 a t = 1: tempi e valori di w
-	function curva(passo::P, n) where {P}
-		t₋, y₋ = risolvi(passo, -1.0, n)
-		t₊, y₊ = risolvi(passo, 1.0, n)
-		t, w = zeros(2n + 1), zeros(2n + 1)
-		for j in 0:n
-			t[n+1-j], w[n+1-j] = t₋[j+1], y₋[j+1][1]
-			t[n+1+j], w[n+1+j] = t₊[j+1], y₊[j+1][1]
-		end
-		return t, w
-	end
-end
+	return t, w
+end;
 
 # ╔═╡ 266a4b65-c1b3-41d9-820b-58d2df297c44
 begin
@@ -202,13 +236,13 @@ begin
 		print(io, "</svg>")
 		return HTML(String(take!(io)))
 	end
-end
+end;
 
 # ╔═╡ aa1c47cb-1f42-4bf7-bd44-dabc6f0b865c
 md"""
-## Prova tu
+## 4. Esperimento
 
-Scegli il **numero di passi** ``n`` per arrivare da ``t = 0`` a ``t = 1`` (lo stesso verso ``t = -1``): il passo è ``h = 1/n``. Con pochi passi Eulero si stacca dalla curva esatta; RK2 resta attaccato molto più a lungo.
+Numero di passi ``n`` in ciascun verso (passo ``h = 1/n``):
 """
 
 # ╔═╡ 65746d96-7f70-48a0-a388-7ad2a2516774
@@ -226,7 +260,7 @@ let
 	grafico([
 			(fine, [esatta(t)[1] for t in fine], inchiostro, false, "esatta"),
 			(t, w_eulero, blu, true, "Eulero"),
-			(t, w_rk2, rosso, true, "RK2"),
+			(t, w_rk2, rosso, true, "Heun (RK2)"),
 		];
 		titolo = "w(t) con h = 1/$n", xlab = "t", ylab = "w")
 end
@@ -234,18 +268,18 @@ end
 # ╔═╡ 6a101e2d-1053-43ba-9853-8ace6ad5f017
 let
 	eE, eR = errore_globale(passo_eulero, n), errore_globale(passo_heun, n)
-	HTML("<p style=\"font-family:'Source Serif 4',Georgia,serif;font-size:1.1rem\">" *
-	     "Errore massimo su [−1, 1] con h = 1/$n: " *
+	HTML("<p style=\"font-family:'Source Serif 4',Georgia,serif;font-size:1.05rem;line-height:1.5\">" *
+	     "Errore globale con h = 1/$n: " *
 	     "<strong style=\"color:$blu\">Eulero $(fmt(eE))</strong>, " *
-	     "<strong style=\"color:$rosso\">RK2 $(fmt(eR))</strong>. " *
-	     "RK2 sbaglia $(round(Int, eE / eR)) volte meno.</p>")
+	     "<strong style=\"color:$rosso\">Heun $(fmt(eR))</strong>. " *
+	     "Rapporto Eulero/Heun: $(round(Int, eE / eR)).</p>")
 end
 
 # ╔═╡ df94d10f-9a78-4fab-baca-333f7b6466bf
 md"""
-## Quanto migliora dimezzando il passo
+## 5. Ordine di convergenza
 
-L'errore di un solo passo è ``O(h^2)`` per Eulero e ``O(h^3)`` per RK2. Per arrivare in fondo servono ``1/h`` passi, e gli errori si sommano: l'errore globale è ``O(h)`` per Eulero e ``O(h^2)`` per RK2. In un grafico logaritmico sono due rette, di pendenza 1 e 2: a ogni dimezzamento del passo, Eulero sbaglia la metà e RK2 un quarto.
+Raddoppiando ``n``, l'errore di Eulero si dimezza e quello di Heun si riduce di un fattore quattro. In scala bilogaritmica ``E(h)`` è una retta di pendenza pari all'ordine del metodo: 1 per Eulero, 2 per Heun. Il grafico seguente copre ``h`` da ``1/2`` a ``1/16384``.
 """
 
 # ╔═╡ 5b3a5d82-f34d-46a6-b8cc-4237ef01cc65
@@ -254,17 +288,17 @@ let
 	hs = [2.0^-k for k in ks]
 	grafico([
 			(hs, [errore_globale(passo_eulero, 2^k) for k in ks], blu, false, "Eulero"),
-			(hs, [errore_globale(passo_heun, 2^k) for k in ks], rosso, false, "RK2"),
+			(hs, [errore_globale(passo_heun, 2^k) for k in ks], rosso, false, "Heun (RK2)"),
 		];
 		titolo = "Errore globale in funzione del passo", xlab = "passo h",
-		ylab = "errore massimo", logx = true, logy = true, altezza = 400)
+		ylab = "errore globale", logx = true, logy = true, altezza = 400)
 end
 
 # ╔═╡ 242a28ab-2789-4221-86d8-a97b17d112fa
 md"""
-## Da dove viene
+## Nota
 
-È la versione per il blog dell'elaborato d'esame di *Metodi statistici e computazionali* (Fisica, Università del Salento). L'originale usa `StaticArrays`, `Plots`, più thread e confronta anche la precisione singola e doppia; qui il codice è riscritto in Julia puro e semplificato perché possa girare nel browser, compilato in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl).
+Versione ridotta dell'elaborato d'esame di *Metodi statistici e computazionali* (corso di laurea in Fisica, Università del Salento). L'elaborato originale impiega `StaticArrays`, `Plots` e il calcolo multithread, e analizza anche l'errore di arrotondamento in precisione singola e doppia. Questa versione usa solo Julia di base e grafici SVG, così da poter essere compilata in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl).
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -529,19 +563,30 @@ uuid = "23338594-aafe-5451-b93e-139f81909106"
 
 # ╔═╡ Cell order:
 # ╟─78466f54-d5fd-407b-93d6-d5bea95b65f9
-# ╠═df455839-4258-4f28-9c59-846d4d746fd3
 # ╟─dd2ffd11-3bf8-4076-aa6b-a7f74485a3c0
 # ╠═e0733be5-ea2d-4f9e-9352-b675bb7618a5
+# ╟─508c8555-540e-4806-90a6-e2378757795d
+# ╠═e6a90cc2-520d-4f4c-a906-b53b5722153a
 # ╟─258371a8-1bfa-43e0-a199-4ac3bc1a958b
+# ╠═b123bfa7-7077-43d3-b755-a4dd67931e94
+# ╟─10c3f092-5a2c-48d2-81d2-b5471cf77142
+# ╠═fd015252-f94e-435f-b02f-b84f94007b76
+# ╟─a3c9ae6b-6828-4969-8045-24f60dcc82ca
+# ╠═280e80b4-faf0-4b56-ad28-596654d6a522
+# ╟─7afe855e-d496-43cd-8c26-c276f5e13de7
 # ╠═913658df-4774-4a3c-8379-980f9a934756
+# ╟─a120fe99-a521-4bc5-a051-449d9b4cd8d3
+# ╠═d3fa8f7d-3c96-414d-b862-25315964d087
+# ╟─687b3c3d-a866-4f4f-a482-98dc8152587f
 # ╟─266a4b65-c1b3-41d9-820b-58d2df297c44
 # ╟─aa1c47cb-1f42-4bf7-bd44-dabc6f0b865c
 # ╟─65746d96-7f70-48a0-a388-7ad2a2516774
-# ╠═28f315aa-cddc-4422-933b-019e06e97132
+# ╟─28f315aa-cddc-4422-933b-019e06e97132
 # ╟─9c40b6a3-2d19-4a2f-8959-73f3d01efa94
 # ╟─6a101e2d-1053-43ba-9853-8ace6ad5f017
 # ╟─df94d10f-9a78-4fab-baca-333f7b6466bf
 # ╟─5b3a5d82-f34d-46a6-b8cc-4237ef01cc65
 # ╟─242a28ab-2789-4221-86d8-a97b17d112fa
+# ╟─df455839-4258-4f28-9c59-846d4d746fd3
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002
