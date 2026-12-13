@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="fun-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem('snap-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.6.2/themes.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.11.1/dist/katex.min.js"></script>
+<title>eulero-rk2</title>
+<style>
+:root{--pl-muted:color-mix(in oklab,var(--color-base-content) 60%,transparent)}
+body{font-family:var(--system-ui-font-stack,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif);max-width:768px;margin:0 auto;padding:2rem 1rem;line-height:1.65;color:var(--color-base-content);background:var(--color-base-100)}
+
+pluto-output{display:block;overflow-x:auto;overflow-y:visible}
+.cell{margin:1.1rem 0}
+.wasmmakie-island,.snap-reactive canvas{max-width:100%;height:auto}
+input[type=range]{accent-color:var(--color-primary);width:15rem;vertical-align:middle}
+select,input[type=number]{accent-color:var(--color-primary)}
+bond{display:inline-block}
+a{color:var(--color-primary)}
+
+:where(pluto-output[data-mime="text/html"]) :where(button,input:not([type]),input[type="button"],input[type="submit"],input[type="reset"],input[type="text"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],input[type="password"],select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){
+  box-sizing:border-box;font:inherit;color:var(--color-base-content);background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:var(--radius-field,.5rem)
+}
+:where(pluto-output[data-mime="text/html"]) :where(button,input[type="button"],input[type="submit"],input[type="reset"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){
+  display:inline-flex;align-items:center;justify-content:center;min-height:2.5rem;padding:.55rem .9rem;font-weight:600;line-height:1.2;cursor:pointer;background:var(--color-primary);color:var(--color-primary-content);border-color:var(--color-primary)
+}
+:where(pluto-output[data-mime="text/html"]) :where(input:not([type]),input[type="text"],input[type="number"],input[type="email"],input[type="search"],input[type="url"],input[type="password"],select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){min-height:2.5rem;padding:.45rem .65rem}
+:where(pluto-output[data-mime="text/html"]) :where(input[type="checkbox"],input[type="radio"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)){accent-color:var(--color-primary)}
+:where(pluto-output[data-mime="text/html"]) :where(button,input[type="button"],input[type="submit"],input[type="reset"]):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):hover:not(:disabled){background:color-mix(in oklab,var(--color-primary) 92%,var(--color-base-content));border-color:color-mix(in oklab,var(--color-primary) 92%,var(--color-base-content))}
+:where(pluto-output[data-mime="text/html"]) :where(button,input,select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+:where(pluto-output[data-mime="text/html"]) :where(button,input,select,textarea):not([class]):not([style]):not([data-snapshot-unstyled]):not(:where(pluto-output[data-mime="text/html"] :is([class],[style],[data-snapshot-unstyled]) *)):disabled{opacity:.5;cursor:not-allowed}
+
+.snap-theme-picker{position:fixed;top:.75rem;left:.75rem;z-index:50;display:flex;align-items:center;gap:.4rem;background:var(--color-base-200);color:var(--color-base-content);border:1px solid var(--color-base-300);border-radius:.6rem;padding:.35rem .55rem;box-shadow:0 1px 4px rgba(0,0,0,.14);font-size:.8rem;line-height:1}
+.snap-theme-picker select{background:var(--color-base-100);color:var(--color-base-content);border:1px solid var(--color-base-300);border-radius:.4rem;padding:.25rem .45rem;font-size:.8rem;font-family:inherit;cursor:pointer}
+
+.pl-cell{margin:1.25rem 0}
+.pl-code{background:var(--color-base-200);border-radius:.4rem;padding:.5rem .75rem;overflow-x:auto;max-width:100%;font-size:.8em;line-height:1.5;margin:.4rem 0 0}
+.pl-code code{background:none;padding:0;font-size:1em;white-space:pre;font-family:var(--julia-mono-font-stack,ui-monospace,Menlo,monospace)}
+
+pre,table,bond,.markdown,img{max-width:100%}
+.slider_group_inner,.slider_group,.on_small_show,.on_big_show{flex-wrap:wrap !important;max-width:100% !important}
+
+.sidebar-left,.sidebar-right,.sidebar-bottom,.slider_group.aside,.plutoui-sidebar,.plutoui-sidebar.aside{position:static !important;left:auto !important;right:auto !important;top:auto !important;width:auto !important;max-width:100% !important;transform:none !important;box-shadow:none !important}
+
+.plutoui-aside-wrapper{position:static !important;right:auto !important;left:auto !important;width:auto !important}
+.plutoui-aside-wrapper>div{width:auto !important;max-width:100% !important}
+
+.snap-cells,main{overflow-x:auto}
+
+.tok-keyword,.tok-controlKeyword,.tok-definitionKeyword,.tok-moduleKeyword,.tok-operatorKeyword{color:var(--snapshot-syntax-keyword)}
+.tok-comment,.tok-lineComment,.tok-blockComment{color:var(--pl-muted);font-style:italic}
+.tok-string,.tok-character,.tok-special{color:var(--snapshot-syntax-string)}
+.tok-number,.tok-integer,.tok-float,.tok-bool,.tok-atom,.tok-constant{color:var(--snapshot-syntax-number)}
+.tok-typeName{color:var(--snapshot-syntax-type)}
+.tok-macroName{color:var(--snapshot-syntax-macro)}
+.tok-function,.tok-definition{color:var(--snapshot-syntax-function)}
+.tok-operator,.tok-arithmeticOperator,.tok-compareOperator,.tok-logicOperator,.tok-derefOperator,.tok-typeOperator{color:var(--color-base-content);opacity:.8}
+
+:scope[data-has-toc="1"]{container-type:inline-size;container-name:snap-notebook}
+.snap-toc-layout{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+.snap-toc-layout>.snap-cells{min-width:0}
+.plutoui-toc.toc-embedded.aside{
+  position:static !important;
+  top:auto !important;
+  right:auto !important;
+  left:auto !important;
+  width:100% !important;
+  max-height:none;
+  z-index:1;
+  transform:none !important;
+  transition:none !important;
+  box-shadow:none !important;
+  background:color-mix(in oklab,var(--color-base-200) 65%,transparent);
+  border:1px solid var(--color-base-300);
+  border-radius:.75rem;
+  padding:.65rem .85rem;
+  overflow:visible
+}
+.plutoui-toc.toc-embedded.aside.smallscreen:not(.hide){box-shadow:none !important}
+.plutoui-toc.toc-embedded.aside.hide{
+  transform:none !important;
+  color:var(--pluto-output-color) !important;
+  padding:.5rem .85rem
+}
+.plutoui-toc.toc-embedded.aside header{
+  position:static;
+  background:transparent;
+  font-size:.75rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:color-mix(in oklab,var(--color-base-content) 60%,transparent);
+  padding:0;
+  margin:0 0 .5rem 0;
+  gap:.45rem
+}
+.plutoui-toc.toc-embedded.aside.hide header{margin:0}
+.plutoui-toc.toc-embedded.aside .toc-toggle{
+  padding:.25rem;
+  margin:0;
+  border-radius:.35rem;
+  color:inherit;
+  opacity:.72
+}
+.plutoui-toc.toc-embedded.aside .toc-toggle:hover{
+  opacity:1;
+  background:color-mix(in oklab,var(--color-base-content) 8%,transparent)
+}
+.plutoui-toc.toc-embedded.aside section{
+  display:flex;
+  flex-direction:column;
+  gap:.125rem;
+  border-left:1px solid var(--color-base-300);
+  padding:0;
+  margin:0
+}
+.plutoui-toc.toc-embedded.aside section .toc-row{
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  padding:0 !important;
+  margin:0 0 0 -1px !important;
+  border-radius:0 !important;
+  border-left:2px solid transparent !important;
+  background:transparent !important;
+  transition:color .14s ease,border-color .14s ease
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.H1{margin-top:.3rem !important}
+.plutoui-toc.toc-embedded.aside section .toc-row.H1:first-child{margin-top:0 !important}
+.plutoui-toc.toc-embedded.aside section a{
+  display:block;
+  padding:.26rem 0 .26rem .85rem !important;
+  font-size:.8125rem;
+  font-weight:500 !important;
+  line-height:1.4;
+  color:color-mix(in oklab,var(--color-base-content) 56%,transparent);
+  overflow-wrap:break-word;
+  text-decoration:none;
+  background:transparent !important
+}
+.plutoui-toc.toc-embedded.aside section a:hover{
+  color:var(--color-base-content) !important;
+  font-weight:500 !important;
+  background:transparent !important
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.in-view{
+  background:transparent !important;
+  border-left-color:var(--color-primary) !important
+}
+.plutoui-toc.toc-embedded.aside section .toc-row.in-view a{
+  color:var(--color-primary) !important;
+  font-weight:500 !important
+}
+.plutoui-toc.toc-embedded.indent section .after-H2 a,
+.plutoui-toc.toc-embedded.indent section .after-H3 a{padding-left:.85rem !important}
+.plutoui-toc.toc-embedded.indent section a.H1{padding-left:.85rem !important;line-height:1.4}
+.plutoui-toc.toc-embedded.indent section a.H2{padding-left:1.3rem !important}
+.plutoui-toc.toc-embedded.indent section a.H3{padding-left:1.75rem !important}
+@container snap-notebook (min-width: 46rem){
+  .snap-toc-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 12.75rem;
+    gap:1.5rem;
+    align-items:start
+  }
+  .snap-toc-layout>.snap-cells{grid-column:1;grid-row:1}
+  .snap-toc-layout>.plutoui-toc.toc-embedded.aside{
+    grid-column:2;
+    grid-row:1;
+    position:sticky !important;
+    top:var(--snapshot-toc-top,5.25rem) !important;
+    max-height:var(--snapshot-toc-max-height,calc(100vh - 6.75rem));
+    overflow-y:auto;
+    background:transparent;
+    border:none;
+    border-radius:0;
+    padding:.1rem 0 .5rem 0
+  }
+  .snap-toc-layout>.plutoui-toc.toc-embedded.aside.hide{
+    padding:.1rem 0 .25rem 0
+  }
+}
+
+:scope:is([data-theme="fun-dark"],[data-theme="classic-dark"],[data-theme="dark"],[data-theme="synthwave"],[data-theme="halloween"],[data-theme="forest"],[data-theme="aqua"],[data-theme="black"],[data-theme="luxury"],[data-theme="dracula"],[data-theme="business"],[data-theme="night"],[data-theme="coffee"],[data-theme="dim"],[data-theme="sunset"],[data-theme="abyss"]) .plutoui-toc .toc-toggle::before{filter:invert(1) opacity(.78)}
+.pl-plain{
+  font-family:var(--julia-mono-font-stack,ui-monospace,Menlo,monospace);
+  font-size:.82rem;
+  line-height:1.45;
+  overflow-x:auto;
+  margin:0;
+  padding:.5rem .75rem;
+  border-radius:.4rem;
+  background:color-mix(in oklab,var(--color-base-200) 75%,transparent)
+}
+
+
+
+
+:root[data-theme="fun-light"],
+[data-theme="fun-light"] {
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f7fa;
+  --color-base-300: #e5e4ed;
+  --color-base-content: #28293b;
+  --color-primary: #747bd8;
+  --color-primary-content: #ffffff;
+  --color-secondary: #73bd88;
+  --color-secondary-content: #172a1e;
+  --color-accent: #d9a947;
+  --color-accent-content: #2b220e;
+  --color-neutral: #35364a;
+  --color-neutral-content: #ffffff;
+  --color-info: #8ba9df;
+  --color-info-content: #14213a;
+  --color-success: #73bd88;
+  --color-success-content: #172a1e;
+  --color-warning: #e2c66f;
+  --color-warning-content: #32270d;
+  --color-error: #d77970;
+  --color-error-content: #331713;
+  --radius-selector: 1rem;
+  --radius-field: .65rem;
+  --radius-box: 1.5rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+:root[data-theme="fun-dark"],
+[data-theme="fun-dark"] {
+  color-scheme: dark;
+  --color-base-100: #20212b;
+  --color-base-200: #181922;
+  --color-base-300: #30313f;
+  --color-base-content: #eeedf5;
+  --color-primary: #989df2;
+  --color-primary-content: #171821;
+  --color-secondary: #78c795;
+  --color-secondary-content: #12241a;
+  --color-accent: #d6b960;
+  --color-accent-content: #29220f;
+  --color-neutral: #3a3b4c;
+  --color-neutral-content: #f4f3fb;
+  --color-info: #86a8e5;
+  --color-info-content: #101827;
+  --color-success: #78c795;
+  --color-success-content: #102219;
+  --color-warning: #dcc26d;
+  --color-warning-content: #29220f;
+  --color-error: #dc8178;
+  --color-error-content: #2b1310;
+  --radius-selector: 1rem;
+  --radius-field: .65rem;
+  --radius-box: 1.5rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+
+:root[data-theme="classic-light"],
+[data-theme="classic-light"] {
+  color-scheme: light;
+  --color-base-100: #ffffff;              
+  --color-base-200: hsl(46 90% 98%);      
+  --color-base-300: #d9d9d9;              
+  --color-base-content: hsl(0 0% 25%);    
+  --color-primary: #284ebd;               
+  --color-primary-content: #ffffff;       
+  --color-secondary: #6432b3;             
+  --color-secondary-content: #ffffff;
+  --color-accent: #177377;                
+  --color-accent-content: #ffffff;
+  --color-neutral: #2a2a2b;               
+  --color-neutral-content: #ffffff;
+  --color-info: #94b6e2;                  
+  --color-info-content: #16324e;
+  --color-success: #9ec889;               
+  --color-success-content: #1e3a1a;
+  --color-warning: #cfc78a;               
+  --color-warning-content: #443e15;
+  --color-error: #ac4234;                 
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+
+:root[data-theme="classic-dark"],
+[data-theme="classic-dark"] {
+  color-scheme: dark;
+  --color-base-100: hsl(0 0% 12%);        
+  --color-base-200: hsl(222 16% 19%);     
+  --color-base-300: #414141;              
+  --color-base-content: hsl(0 0% 77%);    
+  --color-primary: #2893bd;               
+  --color-primary-content: #000000;       
+  --color-secondary: #c087dd;             
+  --color-secondary-content: #1a0a24;
+  --color-accent: #00ab85;                
+  --color-accent-content: #00190f;
+  --color-neutral: #2c2c2c;               
+  --color-neutral-content: #c7c7c7;
+  --color-info: #5c8ccd;                  
+  --color-info-content: #000000;
+  --color-success: #83bf8a;               
+  --color-success-content: #000000;
+  --color-warning: #ddd464;               
+  --color-warning-content: #000000;
+  --color-error: #ff7562;                 
+  --color-error-content: #000000;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+
+:root {
+  --a-underline: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  --admonition-title-color: var(--color-primary-content);
+  --ansi-black: var(--color-base-content);
+  --ansi-blue: var(--color-info, #3b82f6);
+  --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --ansi-bright-blue: var(--color-info, #60a5fa);
+  --ansi-bright-cyan: var(--color-accent, #22d3ee);
+  --ansi-bright-green: var(--color-success, #22c55e);
+  --ansi-bright-magenta: var(--color-secondary, #a855f7);
+  --ansi-bright-red: var(--color-error, #ef4444);
+  --ansi-bright-white: var(--color-base-content);
+  --ansi-bright-yellow: var(--color-warning, #eab308);
+  --ansi-cyan: var(--color-accent, #0891b2);
+  --ansi-green: var(--color-success, #16a34a);
+  --ansi-magenta: var(--color-secondary, #7c3aed);
+  --ansi-red: var(--color-error, #dc2626);
+  --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+  --ansi-yellow: var(--color-warning, #d97706);
+  --before-content: "";
+  --bg: var(--color-base-100);
+  --black: var(--color-base-content);
+  --blockquote-bg: var(--color-base-200);
+  --blockquote-color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  --br: 0.4rem;
+  --cm-color-builtin: var(--snapshot-syntax-type);
+  --cm-color-clickable-underline: var(--color-primary);
+  --cm-color-comment: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --cm-color-editor-text: var(--color-base-content);
+  --cm-color-keyword: var(--snapshot-syntax-keyword);
+  --cm-color-line-numbers: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --cm-color-literal: var(--snapshot-syntax-number);
+  --cm-color-macro: var(--snapshot-syntax-macro);
+  --cm-color-string: var(--snapshot-syntax-string);
+  --cm-color-symbol: var(--snapshot-syntax-number);
+  --cm-color-type: var(--snapshot-syntax-type);
+  --cm-color-variable: var(--color-base-content);
+  --cm-highlighted: color-mix(in oklab, var(--color-primary) 15%, transparent);
+  --cm-var-color: var(--color-base-content);
+  --code-background: var(--color-base-200);
+  --code-section-bg-color: var(--color-base-200);
+  --crop: 0;
+  --cursor-color: var(--color-base-content);
+  --docs-binding-bg: color-mix(in oklab, var(--color-base-content) 4%, transparent);
+  --footnote-border-color: var(--color-base-300);
+  --gray: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  --icon-filter: none;
+  --image-filters: none;
+  --inter-ui-font-stack: var(--system-ui-font-stack);
+  --jl-danger-accent-color: var(--color-error, #dc2626);
+  --jl-danger-color: color-mix(in oklab, var(--color-error, #dc2626) 14%, var(--color-base-100));
+  --jl-debug-accent-color: var(--color-secondary, #7c3aed);
+  --jl-debug-color: color-mix(in oklab, var(--color-secondary, #7c3aed) 14%, var(--color-base-100));
+  --jl-info-acccolor: color-mix(in oklab, var(--color-info, #3b82f6) 14%, var(--color-base-100));
+  --jl-info-accent-color: var(--color-info, #3b82f6);
+  --jl-info-color: color-mix(in oklab, var(--color-info, #3b82f6) 14%, var(--color-base-100));
+  --jl-message-accent-color: var(--color-success, #16a34a);
+  --jl-message-color: color-mix(in oklab, var(--color-success, #16a34a) 16%, var(--color-base-100));
+  --jl-warn-accent-color: var(--color-warning, #d97706);
+  --jl-warn-color: color-mix(in oklab, var(--color-warning, #d97706) 16%, var(--color-base-100));
+  --jlerror-a-bg-color: color-mix(in oklab, var(--color-warning, #d97706) 14%, var(--color-base-100));
+  --jlerror-a-border-left-color: var(--color-error, #dc2626);
+  --jlerror-header-color: var(--color-error, #dc2626);
+  --jlerror-mark-bg-color: var(--color-base-200);
+  --jlerror-mark-color: var(--color-base-content);
+  --julia-mono-font-stack: "JuliaMono", ui-monospace, "SF Mono", Menlo, monospace;
+  --kbd-border-color: var(--color-base-300);
+  --main-bg-color: var(--color-base-100);
+  --pkg-terminal-border-color: var(--color-base-300);
+  --pluto-cell-spacing: 12px;
+  --pluto-logs-debug-color: color-mix(in oklab, var(--color-secondary, #7c3aed) 14%, var(--color-base-100));
+  --pluto-logs-key-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --pluto-output-bg-color: var(--color-base-100);
+  --pluto-output-color: var(--color-base-content);
+  --pluto-output-h-color: var(--color-base-content);
+  --pluto-schema-types-border-color: var(--color-base-300);
+  --pluto-schema-types-color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  --pluto-tree-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --roboto-mono-font-stack: "Roboto Mono", ui-monospace, Menlo, monospace;
+  --rule-color: var(--color-base-300);
+  --sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --snapshot-syntax-function: #2563eb;
+  --snapshot-syntax-keyword: #8b5cf6;
+  --snapshot-syntax-macro: #db2777;
+  --snapshot-syntax-number: #d97706;
+  --snapshot-syntax-string: #16a34a;
+  --snapshot-syntax-type: #0891b2;
+  --system-fonts-mono: var(--julia-mono-font-stack);
+  --system-ui-font-stack: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --table-bg-hover-color: var(--color-base-200);
+  --table-border-color: var(--color-base-300);
+  --white: var(--color-base-100);
+}
+
+
+
+pluto-output {
+    font-family: "Alegreya Sans", "Trebuchet MS", sans-serif;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--pluto-output-color);
+}
+
+pluto-output h1,
+pluto-output h2,
+pluto-output h3,
+pluto-output h4,
+pluto-output h5,
+pluto-output h6 {
+    font-family: "Vollkorn", Palatino, Georgia, serif;
+    font-feature-settings: "lnum", "pnum";
+    font-weight: 600;
+    color: var(--pluto-output-h-color);
+    margin-block-start: 1rem;
+    margin-block-end: 0rem;
+    line-height: 1.25em;
+}
+
+pluto-output h1,
+pluto-output h2 {
+    font-weight: 700;
+    margin-block-start: 2rem;
+}
+
+pluto-output h1:first-child,
+pluto-output h2:first-child {
+    margin-block-start: calc(2rem - var(--pluto-cell-spacing));
+}
+
+pluto-output h1 {
+    font-size: 2.2rem;
+    border-bottom: 3px solid var(--rule-color);
+    margin-bottom: 0.5rem;
+}
+
+pluto-output h2 {
+    font-size: 1.8rem;
+    border-bottom: 2px dotted var(--rule-color);
+    margin-bottom: 0.5rem;
+}
+
+pluto-output h1:empty,
+pluto-output h2:empty {
+    border-bottom: none;
+}
+
+pluto-output h3 {
+    font-size: 1.6rem;
+    
+}
+
+pluto-output h4 {
+    font-size: 1.4rem;
+}
+
+pluto-output h5 {
+    font-size: 1.2rem;
+}
+
+pluto-output h6 {
+    font-size: 1rem;
+}
+
+pluto-output h3:first-child,
+pluto-output h4:first-child,
+pluto-output h5:first-child,
+pluto-output h6:first-child {
+    margin-block-start: 0px;
+}
+
+pluto-output br,
+pluto-output p {
+    margin-block-start: 0px;
+    margin-block-end: var(--pluto-cell-spacing);
+    word-spacing: 0.053em;
+    line-height: 1.6em;
+}
+
+
+pluto-output br {
+    margin-block-end: 0;
+}
+
+pluto-output p:first-child {
+    margin-block-start: 0px;
+}
+
+
+b,
+strong {
+    font-weight: bolder;
+}
+
+
+pluto-output li p + ul,
+pluto-output li p + ol {
+    margin-block-start: calc(var(--pluto-cell-spacing) * -1);
+}
+pluto-output p:last-child {
+    margin-block-end: 0px;
+}
+
+pluto-output img,
+pluto-output video {
+    max-width: 100%;
+}
+
+a {
+    color: var(--black);
+    
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--a-underline);
+    
+}
+a:hover {
+    text-decoration-color: var(--black);
+}
+
+.cm-cursor {
+    border-left: 1.2px solid var(--cursor-color) !important;
+}
+
+pluto-output code {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9em; 
+    font-variant-ligatures: none;
+}
+
+pluto-output code .cm-editor .cm-line {
+    font-family: var(--julia-mono-font-stack);
+}
+
+pluto-output pre > code {
+    font-size: inherit;
+}
+
+pluto-output.rich_output code {
+    padding: 0.18em;
+    border-radius: 8px;
+    background-color: var(--pluto-output-bg-color);
+}
+pluto-output.rich_output pre > code {
+    padding: 0px;
+    background-color: transparent;
+    border-radius: 0;
+}
+
+pluto-log-dot pre,
+pluto-output pre {
+    display: inline-block;
+    margin: 0px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    tab-size: 4;
+    -moz-tab-size: 4; 
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.8rem;
+    font-variant-ligatures: none;
+}
+
+pluto-display pre {
+    white-space: pre;
+    word-break: normal;
+}
+
+pluto-output hr {
+    border: none;
+    border-top: 3px solid var(--rule-color);
+    margin-left: 0;
+    margin-right: 0;
+}
+
+pluto-output blockquote {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+pluto-output.rich_output pre:not(.no-block),
+pluto-output blockquote {
+    margin-block-start: 0px;
+    margin-block-end: var(--pluto-cell-spacing);
+    display: block;
+    padding: 15px;
+    border-radius: 15px;
+    background-color: var(--blockquote-bg);
+    color: var(--blockquote-color);
+}
+pluto-output.rich_output pre:not(.no-block):last-child,
+pluto-output blockquote:last-child {
+    margin-block-end: 0px;
+}
+
+pluto-output div.admonition {
+    border-radius: 8px;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+}
+pluto-output div.admonition .admonition-title {
+    font-family: "Vollkorn", Palatino, sans-serif;
+    font-feature-settings: "lnum", "pnum";
+    color: var(--admonition-title-color);
+    font-weight: 600;
+    margin-block-end: 0px;
+    padding-left: 0.3em;
+    font-size: 1.3em;
+}
+pluto-output div.admonition .admonition-title ~ * {
+    margin-block-end: 0.5em;
+    margin-block-start: 0.5em;
+    transition: filter linear 0.1s;
+}
+
+pluto-output div.admonition {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    background: var(--jl-message-color);
+    border: 5px solid var(--jl-message-accent-color);
+}
+pluto-output div.admonition .admonition-title {
+    background: var(--jl-message-accent-color);
+    margin: -1px; 
+    margin-left: -0.55rem;
+    margin-right: -0.55rem;
+}
+pluto-output div.admonition.note,
+pluto-output div.admonition.info,
+pluto-output div.admonition.hint {
+    background: var(--jl-info-color);
+    border: 5px solid var(--jl-info-accent-color);
+}
+pluto-output div.admonition.note > .admonition-title,
+pluto-output div.admonition.info > .admonition-title,
+pluto-output div.admonition.hint > .admonition-title {
+    background: var(--jl-info-accent-color);
+}
+pluto-output div.admonition.warning,
+pluto-output div.admonition.alert-danger {
+    background: var(--jl-warn-color);
+    border: 5px solid var(--jl-warn-accent-color);
+}
+pluto-output div.admonition.warning > .admonition-title,
+pluto-output div.admonition.alert-danger > .admonition-title {
+    background: var(--jl-warn-accent-color);
+}
+pluto-output div.admonition.danger {
+    background: var(--jl-danger-color);
+    border: 5px solid var(--jl-danger-accent-color);
+}
+pluto-output div.admonition.danger > .admonition-title {
+    background: var(--jl-danger-accent-color);
+}
+
+pluto-output div.admonition.hint > .admonition-title ~ * {
+    filter: blur(0.25em);
+}
+pluto-output div.admonition.hint:hover > .admonition-title ~ *,
+pluto-output div.admonition.hint:focus-within > .admonition-title ~ * {
+    filter: blur(0em);
+}
+
+pluto-output div.footnote {
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+}
+
+pluto-output div.footnote p.footnote-title::before {
+    content: "[";
+}
+pluto-output div.footnote p.footnote-title::after {
+    content: "]: ";
+}
+pluto-output a.footnote,
+pluto-output div.footnote p.footnote-title {
+    font-family: var(--roboto-mono-font-stack);
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-block-end: 0px;
+    letter-spacing: -0.05em;
+    
+}
+
+pluto-output div.footnote p.footnote-title ~ * {
+    margin-left: 0.1em;
+    padding-left: 0.4em;
+    border-left: 5px solid var(--footnote-border-color);
+    padding-bottom: var(--pluto-cell-spacing);
+    margin-block-end: 0px;
+}
+pluto-output div.footnote p:last-child {
+    padding-bottom: 0px;
+}
+
+pluto-output.scroll_y {
+    max-height: 80vh;
+    max-height: 502px;
+    overflow: auto;
+}
+
+pluto-output table {
+    border-collapse: collapse;
+    border: 2px solid var(--table-border-color);
+    border-left: none;
+    border-right: none;
+    margin: 0 auto;
+    margin-block-start: var(--pluto-cell-spacing);
+    margin-block-end: var(--pluto-cell-spacing);
+}
+
+pluto-output table > thead {
+    border-bottom: 1px solid var(--table-border-color);
+}
+
+pluto-output table > tbody td {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+    font-variant-ligatures: none;
+}
+pluto-output table > tbody td code {
+    font-size: 0.75rem;
+}
+
+pluto-output table td,
+pluto-output table th {
+    padding: 0.2rem 0.5rem;
+}
+
+pluto-output table > tbody tr:hover {
+    background-color: var(--table-bg-hover-color);
+}
+pluto-output table pre {
+    white-space: pre;
+}
+
+pluto-output kbd,
+kbd {
+    letter-spacing: -0.7px;
+    border: 1px solid var(--kbd-border-color);
+    border-radius: 3px;
+    padding: 0.1em 0.4em;
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+pluto-output mjx-assistive-mml {
+    height: 1px;
+}
+
+
+.raw-html-wrapper > div.markdown {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+pluto-output details {
+    border: 1px solid var(--rule-color);
+    border-radius: 4px;
+    padding: 0.5em 0.5em 0;
+    margin-block-start: 0;
+    margin-block-end: var(--pluto-cell-spacing);
+}
+
+pluto-output details:first-child {
+    margin-block-start: 0;
+}
+
+pluto-output details:last-child {
+    margin-block-end: 0;
+}
+
+pluto-output details summary {
+    cursor: pointer;
+    font-family: var(--system-ui-font-stack);
+    font-weight: bold;
+    border-radius: 3px;
+    padding: 0.5em;
+    margin: -0.5em -0.5em 0;
+    transition:
+        color 0.25s ease-in-out,
+        background-color 0.25s ease-in-out;
+    
+    background-clip: padding-box;
+}
+
+pluto-output details summary:hover {
+    color: var(--blockquote-color);
+    background-color: var(--blockquote-bg);
+}
+
+pluto-output details[open] {
+    padding: 0.5em;
+}
+
+pluto-output details[open] summary {
+    border-bottom: 1px solid var(--rule-color);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-bottom: 0.5em;
+}
+
+
+.pluto-docs-binding {
+    margin: 0.5em;
+    padding: 1em;
+    border-radius: 1em;
+    background: var(--docs-binding-bg);
+    color: var(--pluto-output-color);
+}
+
+.pluto-docs-binding > span {
+    display: inline-block;
+    transform: translate(-1.2em, -73%);
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: -1em;
+    padding: 0.235rem;
+    border-radius: 0.4rem;
+    background: var(--pluto-output-bg-color);
+    color: var(--black);
+}
+
+.pluto-docs-binding h1 {
+    font-size: 1.4em;
+}
+
+.pluto-docs-binding h2 {
+    font-size: 1.3em;
+}
+.pluto-docs-binding h3,
+.pluto-docs-binding h4,
+.pluto-docs-binding h5,
+.pluto-docs-binding h6 {
+    font-size: 1.1em;
+}
+
+
+
+
+
+
+
+pluto-tree,
+pluto-tree-pair {
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+}
+pluto-tree {
+    color: var(--pluto-tree-color);
+    white-space: pre;
+    cursor: pointer;
+}
+
+pluto-tree,
+pluto-tree-items {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    direction: ltr;
+}
+pluto-tree.collapsed,
+pluto-tree.collapsed pluto-tree,
+pluto-tree.collapsed pluto-tree-items {
+    flex-direction: row;
+    align-items: baseline;
+}
+
+pluto-tree-items {
+    cursor: auto;
+}
+
+pluto-tree-prefix {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+}
+
+pluto-tree > pluto-tree-prefix::before {
+    display: inline-block;
+    position: relative;
+    content: "";
+    background-size: 100%;
+    height: 1em;
+    width: 1em;
+    bottom: -2px;
+    opacity: 0.5;
+    cursor: pointer;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/caret-down-outline.svg");
+    filter: var(--image-filters);
+}
+
+pluto-tree.collapsed pluto-tree > pluto-tree-prefix::before {
+    display: none;
+}
+
+pluto-tree.collapsed > pluto-tree-prefix::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/caret-forward-outline.svg");
+}
+
+pluto-tree p-r > p-v {
+    display: inline-flex;
+    color: var(--pluto-output-color);
+}
+
+pluto-tree.collapsed pluto-tree-items.Array > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.Set > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.Tuple > p-r > p-k,
+pluto-tree.collapsed pluto-tree-items.struct > p-r > p-k {
+    display: none;
+}
+
+pluto-tree > pluto-tree-prefix > .long {
+    display: block;
+}
+pluto-tree > pluto-tree-prefix > .short {
+    display: none;
+}
+pluto-tree.collapsed > pluto-tree-prefix > .long {
+    display: none;
+}
+pluto-tree.collapsed > pluto-tree-prefix > .short {
+    display: block;
+}
+
+
+
+pluto-tree p-r {
+    margin-left: 3em;
+}
+pluto-tree.collapsed p-r {
+    margin-left: 0.5em;
+}
+
+pluto-tree.collapsed p-r:first-child {
+    margin-left: 0;
+}
+
+pluto-tree pluto-tree-items.Array > p-r > p-k,
+pluto-tree pluto-tree-items.Set > p-r > p-k,
+pluto-tree pluto-tree-items.Tuple > p-r > p-k {
+    margin-right: 1em;
+    opacity: 0.5;
+    user-select: none;
+}
+
+
+
+pluto-tree.Array > pluto-tree-prefix::after {
+    content: "[";
+}
+
+pluto-tree pluto-tree-items.Array::after {
+    content: "]";
+}
+
+pluto-tree.Set > pluto-tree-prefix::after {
+    content: "([";
+}
+
+pluto-tree pluto-tree-items.Set::after {
+    content: "])";
+}
+
+pluto-tree.Tuple > pluto-tree-prefix::after,
+pluto-tree.Dict > pluto-tree-prefix::after,
+pluto-tree.NamedTuple > pluto-tree-prefix::after,
+pluto-tree.struct > pluto-tree-prefix::after {
+    content: "(";
+}
+
+pluto-tree pluto-tree-items.Tuple::after,
+pluto-tree pluto-tree-items.Dict::after,
+pluto-tree pluto-tree-items.NamedTuple::after,
+pluto-tree pluto-tree-items.struct::after {
+    content: ")";
+}
+
+
+
+pluto-tree pluto-tree-items.Array > p-r > p-k::after,
+pluto-tree pluto-tree-items.Set > p-r > p-k::after,
+pluto-tree pluto-tree-items.Tuple > p-r > p-k::after {
+    content: ":";
+}
+
+pluto-tree-pair > p-r > p-k::after,
+pluto-tree pluto-tree-items.Dict > p-r > p-k::after {
+    content: " => ";
+}
+
+pluto-tree pluto-tree-items.NamedTuple > p-r > p-k::after,
+pluto-tree pluto-tree-items.struct > p-r > p-k::after {
+    content: " = ";
+}
+
+pluto-tree.collapsed p-r::after {
+    content: ",";
+}
+
+pluto-tree.collapsed p-r:last-child::after {
+    content: "";
+}
+
+pluto-tree-more {
+    display: inline-block;
+    padding: 0.6em 0em;
+    cursor: pointer;
+    
+    width: 100%;
+    white-space: nowrap;
+}
+
+pluto-tree-more.disabled {
+    cursor: not-allowed;
+}
+
+pluto-tree-more::before {
+    margin-left: 0.2em;
+    margin-right: 0.5em;
+    bottom: -0.1em;
+    display: inline-block;
+    position: relative;
+    content: "";
+    background-size: 100%;
+    height: 1em;
+    width: 1em;
+    opacity: 0.5;
+    filter: var(--image-filters);
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/ellipsis-vertical.svg");
+}
+
+pluto-tree-more.loading::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/sync-outline.svg");
+    animation: loadspin 3s ease-in-out infinite;
+}
+
+@keyframes loadspin {
+    0% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(180deg);
+    }
+    50% {
+        transform: rotate(180deg);
+    }
+    75% {
+        transform: rotate(360deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+pluto-tree.collapsed pluto-tree-more {
+    margin: 0em;
+}
+pluto-tree.collapsed pluto-tree-more::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/ellipsis-horizontal.svg");
+}
+
+
+
+pluto-tree.collapsed img {
+    max-width: 4rem;
+    max-height: 4rem;
+}
+
+pluto-tree img {
+    max-width: 12rem;
+    max-height: 8rem;
+}
+
+pluto-tree p-r pre {
+    white-space: pre;
+    word-break: normal;
+}
+
+
+
+jlerror {
+    font-size: 0.75rem;
+    font-family: var(--julia-mono-font-stack);
+}
+jlerror {
+    display: block;
+    padding: 1em;
+    background-color: var(--code-section-bg-color);
+    border: 3px solid var(--pkg-terminal-border-color);
+    border-radius: 0.6em;
+    margin: 1em 0;
+    overflow-wrap: break-word;
+}
+
+jlerror > header {
+    color: var(--jlerror-header-color);
+    border-left: 3px solid var(--jlerror-header-color);
+    padding: 0.7rem;
+    background: var(--white);
+    border-radius: 3px;
+}
+jlerror > header > p {
+    margin-block-end: 0.2em;
+    white-space: pre-wrap;
+}
+jlerror > header > p:first-child {
+    font-weight: bold;
+    margin-block-start: 0;
+}
+jlerror .stacktrace-header,
+jlerror .error-header {
+    font-family: var(--system-ui-font-stack);
+}
+jlerror .error-header {
+    margin-block-end: 1em;
+}
+jlerror secret-h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--pluto-output-h-color);
+}
+jlerror > section {
+    border-block-start: 3px dashed var(--pkg-terminal-border-color);
+    margin-block-start: 1rem;
+    padding-block-start: 1rem;
+}
+jlerror .stacktrace-waiting-to-view {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1rem 0 0 0;
+}
+jlerror .stacktrace-waiting-to-view button {
+    background: var(--white);
+    border: 3px solid var(--pkg-terminal-border-color);
+    border: none;
+    border-radius: 6px;
+    padding: 0.5em 1em;
+    color: var(--pluto-output-color);
+    font-family: var(--system-ui-font-stack);
+    cursor: pointer;
+    font-weight: 700;
+}
+jlerror > section > ol {
+    line-height: 1.6;
+    
+    
+    
+}
+jlerror > section > ol > li {
+    margin-block-end: 1em;
+}
+
+jlerror > section > ol > li:not(.important):not(:hover) {
+    opacity: 0.5;
+}
+
+jlerror > section > ol > li:not(.important)::marker {
+    font-weight: 100;
+}
+jlerror > section > ol > li.from_this_notebook {
+    --bg: var(--color-base-100);
+    background: var(--bg);
+    outline: 3px solid var(--bg);
+    padding: 0.4em 0em;
+    border-radius: 0.6em;
+}
+jlerror > section .classical-frame > mark {
+    background: var(--jlerror-mark-bg-color);
+    border-radius: 6px;
+    color: var(--jlerror-mark-color);
+    font-family: var(--julia-mono-font-stack);
+    font-variant-ligatures: none;
+}
+jlerror > section .classical-frame > mark > strong {
+    color: var(--black);
+}
+jlerror > section .classical-frame s-span {
+    
+}
+jlerror > section .classical-frame s-span .argument_name {
+    color: var(--jlerror-mark-color);
+    color: var(--cm-color-variable);
+    color: var(--cm-color-type);
+}
+jlerror > section .frame-source {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    
+}
+jlerror > section .frame-source > a {
+    background: var(--jlerror-a-bg-color);
+    border-radius: 4px;
+    padding: 1px 7px;
+    text-decoration: none;
+    border-left: 3px solid var(--jlerror-a-border-left-color);
+    
+}
+jlerror > section .frame-source > a:not([href]) {
+    filter: grayscale(1);
+}
+jlerror > section .frame-source > a[href].remote-url {
+    filter: hue-rotate(160deg);
+}
+jlerror > section li.from_this_notebook:not(.from_this_cell) .frame-source > a[href] {
+    filter: hue-rotate(50deg);
+}
+jlerror > section .frame-source > span {
+    opacity: 0.4;
+    padding: 0px 0.2em;
+}
+jlerror > section .doclink {
+    user-select: none;
+}
+
+jlerror li::marker {
+    background: red;
+    border: 3px solid red;
+    
+    font-weight: 900;
+    color: var(--pluto-logs-key-color);
+}
+
+jlerror li.from_this_notebook .classical-frame {
+    
+}
+
+jlerror li a.frame-line-preview {
+    display: block;
+    text-decoration: none;
+    border: 3px solid var(--cm-color-clickable-underline);
+    --br: 0.4rem;
+    border-radius: var(--br);
+    --crop: 0;
+}
+jlerror li .frame-line-preview pre:not(.asdfdsaf) {
+    background-color: var(--code-background);
+    padding: 0;
+    border-radius: var(--br);
+    overflow: hidden;
+    position: relative;
+    display: block;
+}
+
+jlerror li:not(.from_this_cell) .frame-line-preview pre::after {
+    content: "cell preview";
+    display: block;
+    position: absolute;
+    bottom: 0;
+    right: 1ch;
+    font-weight: 900;
+    opacity: 0.6;
+}
+
+jlerror li .frame-line-preview pre > code {
+    padding: 0;
+}
+jlerror li .frame-line-preview pre > code:not(:only-child).frame-line {
+    background: var(--cm-highlighted);
+}
+jlerror li .frame-line-preview pre > code:not(.frame-line) {
+    opacity: 0.7;
+}
+jlerror li .frame-line-preview pre > code::before {
+    content: var(--before-content);
+    color: var(--cm-color-line-numbers);
+    margin-right: 0.7em;
+    width: 2ch;
+    display: inline-block;
+    text-align: right;
+}
+
+jlerror li .frame-line-preview pre > code:first-of-type:not(.frame-line) {
+    margin-top: var(--crop);
+}
+jlerror li .frame-line-preview pre > code:last-of-type:not(.frame-line) {
+    margin-bottom: var(--crop);
+}
+
+jlerror .dont-panic {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.5em;
+    background: var(--pluto-logs-debug-color);
+    color: var(--black);
+    border-radius: 0.2em;
+    font-family: var(--system-ui-font-stack);
+    font-size: 1.2rem;
+    font-weight: 700;
+    transform: rotate(6deg);
+}
+
+pluto-editor.disable_ui jlerror .dont-panic {
+    display: none;
+}
+
+pluto-logs jlerror .dont-panic {
+    display: none;
+}
+
+table.pluto-table {
+    table-layout: fixed;
+}
+
+table.pluto-table td {
+    max-width: 300px;
+    overflow: auto;
+}
+
+@supports (-moz-appearance: none) {
+    table.pluto-table td {
+        max-width: unset;
+        overflow: visible;
+    }
+
+    table.pluto-table td > div {
+        max-width: 300px;
+        overflow: auto;
+    }
+}
+
+table.pluto-table .schema-types {
+    color: var(--pluto-schema-types-color);
+    font-family: var(--julia-mono-font-stack);
+    font-size: 0.75rem;
+    opacity: 0;
+}
+
+table.pluto-table .schema-types th {
+    border-bottom: 1px solid var(--pluto-schema-types-border-color);
+    background-color: var(--main-bg-color);
+    height: 2rem;
+}
+
+table.pluto-table thead:hover .schema-types {
+    opacity: 1;
+}
+
+table.pluto-table .schema-names th {
+    transform: translate(0, 0.5em);
+    transition: transform 0.1s ease-in-out;
+}
+table.pluto-table .schema-names th:first-child,
+table.pluto-table .schema-types th:first-child {
+    z-index: 2;
+    left: -10px;
+}
+
+table.pluto-table .schema-names th,
+table.pluto-table .schema-types th:first-child {
+    background-color: var(--main-bg-color);
+    position: sticky;
+    top: calc(0.25rem - var(--pluto-cell-spacing));
+    height: 2rem;
+    z-index: 1;
+}
+
+table.pluto-table thead:hover .schema-names th {
+    transform: translate(0, 0);
+}
+
+table.pluto-table tbody th:first-child {
+    background-color: var(--main-bg-color);
+    position: sticky;
+    left: -10px; 
+    white-space: nowrap;
+}
+
+table.pluto-table .pluto-tree-more-td {
+    text-align: left;
+    overflow: unset;
+}
+
+table.pluto-table .pluto-tree-more-td pluto-tree-more {
+    overflow: unset;
+    position: sticky;
+    left: 0;
+    top: 2rem;
+    max-width: 650px;
+}
+
+table.pluto-table tr.empty div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    font-size: 1.5rem;
+    flex-flow: column nowrap;
+}
+table.pluto-table tr.empty small {
+    font-size: 0.5rem;
+}
+
+pluto-tree.collapsed p-v > pre {
+    max-height: 2em;
+    overflow-y: hidden;
+}
+
+
+@media not print {
+
+.plutoui-toc {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji",
+		"Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
+	--main-bg-color: var(--color-base-100);
+	--pluto-output-color: var(--color-base-content);
+	--pluto-output-h-color: var(--color-base-content);
+	--sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+	--icon-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	.plutoui-toc {
+		--main-bg-color: var(--color-base-100);
+		--pluto-output-color: var(--color-base-content);
+		--pluto-output-h-color: var(--color-base-content);
+		--sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+		--icon-filter: none;
+	}
+}
+
+.plutoui-toc.aside {
+	color: var(--pluto-output-color);
+	position: fixed;
+	right: 1rem;
+	top: 5rem;
+	width: min(80vw, 300px);
+	padding: 0.5rem;
+	padding-top: 0em;
+	
+	border-radius: 10px;
+	max-height: calc(100vh - 5rem - 90px);
+	overflow: auto;
+	z-index: 40;
+	background-color: var(--main-bg-color);
+	transition: transform 300ms cubic-bezier(0.18, 0.89, 0.45, 1.12);
+}
+
+.plutoui-toc.smallscreen:not(.hide) {
+	box-shadow: 0 0 11px 0px color-mix(in oklab, var(--color-base-content) 6%, transparent);
+}
+
+.plutoui-toc.aside.hide {
+	transform: translateX(calc(100% - 28px));
+	color: transparent;
+}
+.plutoui-toc.aside.hide section {
+	display: none;
+}
+.plutoui-toc.aside.hide header {
+	margin-bottom: 0em;
+	padding-bottom: 0em;
+	border-bottom: none;
+}
+}  
+.plutoui-toc.aside.hide .open-toc,
+.plutoui-toc.aside:not(.hide) .closed-toc,
+.plutoui-toc:not(.aside) .closed-toc {
+	display: none;
+}
+
+@media (prefers-reduced-motion) {
+  .plutoui-toc.aside {
+	transition-duration: 0s;
+  }
+}
+
+.toc-toggle {
+	cursor: pointer;
+    padding: 1em;
+    margin: -1em;
+    margin-right: -0.7em;
+    line-height: 1em;
+    display: flex;
+}
+
+.toc-toggle::before {
+    content: "";
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/list-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LW88L3RpdGxlPjxsaW5lIHgxPSIxNjAiIHkxPSIxNDQiIHgyPSI0NDgiIHkyPSIxNDQiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGxpbmUgeDE9IjE2MCIgeTE9IjI1NiIgeDI9IjQ0OCIgeTI9IjI1NiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48bGluZSB4MT0iMTYwIiB5MT0iMzY4IiB4Mj0iNDQ4IiB5Mj0iMzY4IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjxjaXJjbGUgY3g9IjgwIiBjeT0iMTQ0IiByPSIxNiIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6IzAwMDtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLXdpZHRoOjMycHgiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjI1NiIgcj0iMTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDozMnB4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSIzNjgiIHI9IjE2IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6MzJweCIvPjwvc3ZnPg==");
+    background-size: 1em;
+	filter: var(--icon-filter);
+}
+
+.aside .toc-toggle.open-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-forward-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI2OCAxMTIgNDEyIDI1NiAyNjggNDAwIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIzOTIiIHkxPSIyNTYiIHgyPSIxMDAiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+.aside .toc-toggle.closed-toc:hover::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/arrow-back-outline.svg");
+	
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHRpdGxlPmlvbmljb25zLXY1LWE8L3RpdGxlPjxwb2x5bGluZSBwb2ludHM9IjI0NCA0MDAgMTAwIDI1NiAyNDQgMTEyIiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojMDAwO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NDhweCIvPjxsaW5lIHgxPSIxMjAiIHkxPSIyNTYiIHgyPSI0MTIiIHkyPSIyNTYiIHN0eWxlPSJmaWxsOm5vbmU7c3Ryb2tlOiMwMDA7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS13aWR0aDo0OHB4Ii8+PC9zdmc+");
+}
+
+
+
+.plutoui-toc header {
+	display: flex;
+	align-items: center;
+	gap: .3em;
+	font-size: 1.5em;
+	
+	margin-bottom: 0.4em;
+	padding: 0.5rem;
+	margin-left: 0;
+	margin-right: 0;
+	font-weight: bold;
+	
+	position: sticky;
+	top: 0px;
+	background: var(--main-bg-color);
+	z-index: 41;
+}
+.plutoui-toc.aside header {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.plutoui-toc section .toc-row {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: .1em;
+	border-radius: .2em;
+}
+
+.plutoui-toc section .toc-row.H1 {
+	margin-top: 1em;
+}
+
+
+.plutoui-toc.aside section .toc-row.in-view {
+	background: var(--sidebar-li-active-bg);
+}
+
+
+	
+.highlight-pluto-cell-shoulder {
+	background: color-mix(in oklab, var(--color-primary) 7%, transparent);
+	background-clip: padding-box;
+}
+
+.plutoui-toc section a {
+	text-decoration: none;
+	font-weight: normal;
+	color: var(--pluto-output-color);
+}
+.plutoui-toc section a:hover {
+	color: var(--pluto-output-h-color);
+}
+
+.plutoui-toc.indent section a.H1 {
+	font-weight: 700;
+	line-height: 1em;
+}
+
+.plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
+.plutoui-toc.indent section .after-H3 a { padding-left: 20px; }
+.plutoui-toc.indent section .after-H4 a { padding-left: 30px; }
+.plutoui-toc.indent section .after-H5 a { padding-left: 40px; }
+.plutoui-toc.indent section .after-H6 a { padding-left: 50px; }
+
+.plutoui-toc.indent section a.H1 { padding-left: 0px; }
+.plutoui-toc.indent section a.H2 { padding-left: 10px; }
+.plutoui-toc.indent section a.H3 { padding-left: 20px; }
+.plutoui-toc.indent section a.H4 { padding-left: 30px; }
+.plutoui-toc.indent section a.H5 { padding-left: 40px; }
+.plutoui-toc.indent section a.H6 { padding-left: 50px; }
+
+
+.plutoui-toc.indent section a.pluto-docs-binding-el,
+.plutoui-toc.indent section a.ASSIGNEE
+	{
+	font-family: JuliaMono, monospace;
+	font-size: .8em;
+	
+	font-weight: 700;
+    font-style: italic;
+	color: var(--cm-var-color); 
+}
+.plutoui-toc.indent section a.pluto-docs-binding-el::before,
+.plutoui-toc.indent section a.ASSIGNEE::before
+	{
+	content: "> ";
+	opacity: .3;
+}
+
+
+.plutoui-toc {
+  --main-bg-color: var(--color-base-100);
+  --pluto-output-color: var(--color-base-content);
+  --pluto-output-h-color: var(--color-base-content);
+  --sidebar-li-active-bg: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  --icon-filter: none;
+  --cm-var-color: var(--color-base-content);
+  border: 1px solid var(--color-base-300);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .plutoui-toc { --icon-filter: none; } }
+
+
+
+
+
+
+:root {
+    --ansi-black: var(--color-base-content);
+    --ansi-red: var(--color-error, #dc2626);
+    --ansi-green: var(--color-success, #16a34a);
+    --ansi-yellow: var(--color-warning, #d97706);
+    --ansi-blue: var(--color-info, #3b82f6);
+    --ansi-magenta: var(--color-secondary, #7c3aed);
+    --ansi-cyan: var(--color-accent, #0891b2);
+    --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+    --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    --ansi-bright-red: var(--color-error, #ef4444);
+    --ansi-bright-green: var(--color-success, #22c55e);
+    --ansi-bright-yellow: var(--color-warning, #eab308);
+    --ansi-bright-blue: var(--color-info, #60a5fa);
+    --ansi-bright-magenta: var(--color-secondary, #a855f7);
+    --ansi-bright-cyan: var(--color-accent, #22d3ee);
+    --ansi-bright-white: var(--color-base-content);
+}
+
+
+.ansi-black-fg {
+    color: var(--ansi-black);
+}
+.ansi-red-fg {
+    color: var(--ansi-red);
+}
+.ansi-green-fg {
+    color: var(--ansi-green);
+}
+.ansi-yellow-fg {
+    color: var(--ansi-yellow);
+}
+.ansi-blue-fg {
+    color: var(--ansi-blue);
+}
+.ansi-magenta-fg {
+    color: var(--ansi-magenta);
+}
+.ansi-cyan-fg {
+    color: var(--ansi-cyan);
+}
+.ansi-white-fg {
+    color: var(--ansi-white);
+}
+
+.ansi-bright-black-fg {
+    color: var(--ansi-bright-black);
+}
+.ansi-bright-red-fg {
+    color: var(--ansi-bright-red);
+}
+.ansi-bright-green-fg {
+    color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-fg {
+    color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-fg {
+    color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-fg {
+    color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-fg {
+    color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-fg {
+    color: var(--ansi-bright-white);
+}
+
+
+.ansi-black-bg {
+    background-color: var(--ansi-black);
+}
+.ansi-red-bg {
+    background-color: var(--ansi-red);
+}
+.ansi-green-bg {
+    background-color: var(--ansi-green);
+}
+.ansi-yellow-bg {
+    background-color: var(--ansi-yellow);
+}
+.ansi-blue-bg {
+    background-color: var(--ansi-blue);
+}
+.ansi-magenta-bg {
+    background-color: var(--ansi-magenta);
+}
+.ansi-cyan-bg {
+    background-color: var(--ansi-cyan);
+}
+.ansi-white-bg {
+    background-color: var(--ansi-white);
+}
+
+.ansi-bright-black-bg {
+    background-color: var(--ansi-bright-black);
+}
+.ansi-bright-red-bg {
+    background-color: var(--ansi-bright-red);
+}
+.ansi-bright-green-bg {
+    background-color: var(--ansi-bright-green);
+}
+.ansi-bright-yellow-bg {
+    background-color: var(--ansi-bright-yellow);
+}
+.ansi-bright-blue-bg {
+    background-color: var(--ansi-bright-blue);
+}
+.ansi-bright-magenta-bg {
+    background-color: var(--ansi-bright-magenta);
+}
+.ansi-bright-cyan-bg {
+    background-color: var(--ansi-bright-cyan);
+}
+.ansi-bright-white-bg {
+    background-color: var(--ansi-bright-white);
+}
+
+
+pluto-log-dot.Stdout {
+    --ansi-red: var(--color-error, #dc2626);
+    --ansi-magenta: var(--color-secondary, #7c3aed);
+    --ansi-white: color-mix(in oklab, var(--color-base-content) 35%, var(--color-base-100));
+    --ansi-bright-yellow: var(--color-warning, #eab308);
+    --ansi-bright-blue: var(--color-info, #60a5fa);
+    --ansi-bright-white: var(--color-base-content);
+    --ansi-bright-black: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+
+pluto-log-dot.Stdout .ansi-bright-black-fg:is(.ansi-white-bg, .ansi-bright-white-bg) {
+    text-shadow: none;
+    color: black;
+}
+
+
+
+
+
+pre code.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 1em;
+}
+code.hljs {
+    padding: 3px 5px;
+}
+.hljs {
+    color: var(--cm-color-editor-text);
+}
+
+.hljs-keyword { color: var(--cm-color-keyword); }
+
+.hljs-built_in,
+.hljs-type { color: var(--cm-color-builtin); }
+
+.hljs-literal,
+.hljs-number { color: var(--cm-color-literal); }
+
+.hljs-property { color: var(--cm-color-symbol); }
+
+.hljs-regexp,
+.hljs-string { color: var(--cm-color-string); }
+
+.hljs-char.escape { color: var(--cm-color-literal); }
+.hljs-subst { color: var(--cm-color-editor-text); }
+.hljs-symbol { color: var(--cm-color-symbol); }
+
+.hljs-variable,
+.hljs-title { color: var(--cm-color-variable); }
+
+.hljs-comment { color: var(--cm-color-comment); }
+.hljs-doctag { color: var(--cm-color-keyword); }
+
+.hljs-meta { color: var(--cm-color-macro); font-weight: 700; }
+
+.hljs-bullet { color: var(--cm-color-keyword); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+.hljs-link { color: var(--cm-color-string); text-decoration: underline; }
+.hljs-quote { color: var(--cm-color-comment); }
+
+.hljs-code,
+.hljs-formula { color: var(--cm-color-comment); }
+
+.hljs-selector-tag,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo { color: var(--cm-color-variable); }
+
+.hljs-template-tag { color: var(--cm-color-symbol); }
+.hljs-template-variable { color: var(--cm-color-variable); }
+
+
+
+
+
+
+
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --inter-ui-font-stack: var(--system-ui-font-stack);
+    --system-fonts-mono: var(--julia-mono-font-stack);
+
+    color-scheme: light dark;
+    font-family: var(--inter-ui-font-stack);
+    font-size: 17px;
+
+    --black: var(--color-base-content);
+    --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+    --white: var(--color-base-100);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --black: var(--color-base-content);
+        --gray1: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+        --white: var(--color-base-100);
+    }
+}
+
+body {
+    max-width: 700px;
+    margin: 0 auto;
+    margin-top: 3rem;
+    padding: 1rem;
+}
+
+jlerror code,
+jlerror pre {
+    font-family: var(--system-fonts-mono);
+    color: var(--gray1);
+}
+jlerror pre code {
+    color: inherit;
+}
+jlerror code {
+    font-size: 0.9rem;
+}
+
+jlerror pre {
+    
+    overflow: auto;
+
+    border-left: 8px solid color-mix(in oklab, var(--color-error) 26%, transparent);
+    padding-left: 1rem;
+}
+
+jlerror pre:first-line {
+    font-weight: bolder;
+    line-height: 2em;
+    
+    color: var(--black);
+
+    
+    
+}
+
+a {
+    font-weight: bolder;
+    color: unset;
+}
+
+a:visited {
+    
+}
+
+:root:is([data-theme="fun-dark"],[data-theme="classic-dark"],[data-theme="dark"],[data-theme="synthwave"],[data-theme="halloween"],[data-theme="forest"],[data-theme="aqua"],[data-theme="black"],[data-theme="luxury"],[data-theme="dracula"],[data-theme="business"],[data-theme="night"],[data-theme="coffee"],[data-theme="dim"],[data-theme="sunset"],[data-theme="abyss"]) .plutoui-toc .toc-toggle::before{filter:invert(1) opacity(.78)}
+</style>
+</head>
+<body>
+
+<main>
+<script data-therapy-rerun="blocking">
+(function(){
+  if(window.__snapMountRun)return;
+  window.__snapNoopPub=function(){return undefined;};
+  window.__snapGetPub=function(pub,id){var e=pub&&pub[id];if(!e)return undefined;if(e.__b64){var b=atob(e.__b64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}return e.v;};
+  window.__snapHtml=function(strings){
+    var values=Array.prototype.slice.call(arguments,1);
+    var t=document.createElement('template');
+    var slots=[],out='';
+    for(var i=0;i<strings.length;i++){out+=strings[i];if(i<values.length){var v=values[i];if(v instanceof Node){var k='__snap_slot_'+slots.length;slots.push([k,v]);out+='<span data-snap-slot="'+k+'"></span>';}else if(v!=null){out+=String(v);}}}
+    t.innerHTML=out;
+    for(var j=0;j<slots.length;j++){var ph=t.content.querySelector('[data-snap-slot="'+slots[j][0]+'"]');if(ph)ph.replaceWith(slots[j][1]);}
+    var nodes=Array.from(t.content.childNodes).filter(function(n){return !(n.nodeType===3&&!n.textContent.trim());});
+    return nodes.length===1?nodes[0]:t.content;
+  };
+  const Generators=window.Generators||(window.Generators={input:function(el){
+    var first=true,waiter=null;
+    var read=function(){if(el.type==='checkbox')return el.checked;if(el.type==='range'||el.type==='number')return Number(el.value);return el.value;};
+    el.addEventListener('input',function(){if(waiter){var w=waiter;waiter=null;w(read());}});
+    return{next:function(){return{value:first?(first=false,Promise.resolve(read())):new Promise(function(r){waiter=r;})};}};
+  }});
+  window.__snapGenerators=Generators;
+  window.__snapMountRun=function(currentScript,__run){
+    var __mount=function(v){if(v instanceof Node&&currentScript&&currentScript.isConnected)currentScript.replaceWith(v);};
+    var __go=function(){Promise.resolve(__run.call(undefined)).then(__mount).catch(function(e){console.error(e);});};
+    document.readyState==="loading"?document.addEventListener("DOMContentLoaded",__go):__go();
+  };
+})();
+</script>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-78466f54-d5fd-407b-93d6-d5bea95b65f9"><div class="markdown"><h1 id="Eulero-contro-Runge-Kutta">Eulero contro Runge-Kutta</h1>
+<p><em>Il notebook del post «Ciao, Julia» su <a href="https://stories.education/">stories.education</a>. Di Cosimo Luigi Manes.</em></p>
+<p>L&#39;equazione differenziale <span class="tex">$w&#39;&#39;&#39; - w &#61; 0$</span>, con <span class="tex">$w&#40;0&#41; &#61; 1$</span>, <span class="tex">$w&#39;&#40;0&#41; &#61; 0$</span>, <span class="tex">$w&#39;&#39;&#40;0&#41; &#61; 0$</span>, ha la soluzione esatta</p>
+<p class="tex">$$w&#40;t&#41; &#61; \frac&#123;1&#125;&#123;3&#125;e^&#123;t&#125; &#43; \frac&#123;2&#125;&#123;3&#125;e^&#123;-t/2&#125;\cos\&#33;\left&#40;\frac&#123;\sqrt 3&#125;&#123;2&#125;\,t\right&#41;.$$</p>
+<p>La risolviamo al computer su <span class="tex">$&#91;-1, 1&#93;$</span> con due metodi, Eulero e Runge-Kutta del secondo ordine &#40;RK2&#41;, e guardiamo quanto sbagliano. Più in basso puoi cambiare il passo <span class="tex">$h$</span>: il grafico e gli errori si aggiornano nel browser.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pre class="pl-code"><code class="pl-jl">using PlutoUI</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-dd2ffd11-3bf8-4076-aa6b-a7f74485a3c0"><div class="markdown"><h2 id="Da-un&#39;equazione-del-terzo-ordine-a-tre-del-primo">Da un&#39;equazione del terzo ordine a tre del primo</h2>
+<p>I metodi numerici fanno un passo alla volta su equazioni del primo ordine. Chiamiamo <span class="tex">$y_1 &#61; w$</span>, <span class="tex">$y_2 &#61; w&#39;$</span>, <span class="tex">$y_3 &#61; w&#39;&#39;$</span>: l&#39;equazione diventa</p>
+<p class="tex">$$y_1&#39; &#61; y_2, \qquad y_2&#39; &#61; y_3, \qquad y_3&#39; &#61; y_1 ,$$</p>
+<p>con <span class="tex">$&#40;y_1, y_2, y_3&#41; &#61; &#40;1, 0, 0&#41;$</span> in <span class="tex">$t &#61; 0$</span>. In Julia lo stato è una tupla di tre numeri e la funzione <span class="tex">$F$</span> è una riga.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-e0733be5-ea2d-4f9e-9352-b675bb7618a5">esatta (generic function with 1 method)</pluto-output><pre class="pl-code"><code class="pl-jl">begin
+	# Il sistema: la derivata di (w, w', w'') è (w', w'', w)
+	F(y) = (y[2], y[3], y[1])
+
+	# Soluzione esatta e sue derivate, in forma chiusa
+	const ω = sqrt(3) / 2
+	function esatta(t)
+		e, s = exp(t) / 3, 2exp(-t / 2) / 3
+		c, sn = cos(ω * t), sin(ω * t)
+		return (e + s * c,
+		        e + s * (-c / 2 - ω * sn),
+		        e + s * (-c / 2 + ω * sn))
+	end
+end</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-258371a8-1bfa-43e0-a199-4ac3bc1a958b"><div class="markdown"><h2 id="Due-modi-di-fare-un-passo">Due modi di fare un passo</h2>
+<p><strong>Eulero</strong> segue la tangente: <span class="tex">$y_&#123;j&#43;1&#125; &#61; y_j &#43; h\,F&#40;y_j&#41;$</span>.</p>
+<p><strong>RK2 &#40;Heun&#41;</strong> fa un passo di prova, guarda la pendenza dove è arrivato e usa la media delle due pendenze.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-913658df-4774-4a3c-8379-980f9a934756">curva (generic function with 1 method)</pluto-output><pre class="pl-code"><code class="pl-jl">begin
+	somma(a, b, k) = (a[1] + k * b[1], a[2] + k * b[2], a[3] + k * b[3])
+
+	passo_eulero(y, h) = somma(y, F(y), h)
+
+	function passo_heun(y, h)
+		k₀ = F(y)
+		k₁ = F(somma(y, k₀, h))
+		return somma(y, somma(k₀, k₁, 1.0), h / 2)
+	end
+
+	# n passi da t = 0 verso t = lato (1 oppure -1): tempi e stati
+	function risolvi(passo::P, lato, n) where {P}
+		h = lato / n
+		ts = [h * j for j in 0:n]
+		ys = Vector{NTuple{3, Float64}}(undef, n + 1)
+		ys[1] = (1.0, 0.0, 0.0)
+		for j in 1:n
+			ys[j+1] = passo(ys[j], h)
+		end
+		return ts, ys
+	end
+
+	distanza(a, b) = sqrt((a[1] - b[1])^2 + (a[2] - b[2])^2 + (a[3] - b[3])^2)
+
+	# Errore globale: la distanza massima dalla soluzione esatta su [-1, 1]
+	function errore_globale(passo::P, n) where {P}
+		E = 0.0
+		for lato in (1.0, -1.0)
+			ts, ys = risolvi(passo, lato, n)
+			for j in eachindex(ts)
+				E = max(E, distanza(ys[j], esatta(ts[j])))
+			end
+		end
+		return E
+	end
+
+	# Le due metà unite in ordine da t = -1 a t = 1: tempi e valori di w
+	function curva(passo::P, n) where {P}
+		t₋, y₋ = risolvi(passo, -1.0, n)
+		t₊, y₊ = risolvi(passo, 1.0, n)
+		t, w = zeros(2n + 1), zeros(2n + 1)
+		for j in 0:n
+			t[n+1-j], w[n+1-j] = t₋[j+1], y₋[j+1][1]
+			t[n+1+j], w[n+1+j] = t₊[j+1], y₊[j+1][1]
+		end
+		return t, w
+	end
+end</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-266a4b65-c1b3-41d9-820b-58d2df297c44">grafico (generic function with 1 method)</pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-aa1c47cb-1f42-4bf7-bd44-dabc6f0b865c"><div class="markdown"><h2 id="Prova-tu">Prova tu</h2>
+<p>Scegli il <strong>numero di passi</strong> <span class="tex">$n$</span> per arrivare da <span class="tex">$t &#61; 0$</span> a <span class="tex">$t &#61; 1$</span> &#40;lo stesso verso <span class="tex">$t &#61; -1$</span>&#41;: il passo è <span class="tex">$h &#61; 1/n$</span>. Con pochi passi Eulero si stacca dalla curva esatta; RK2 resta attaccato molto più a lungo.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-65746d96-7f70-48a0-a388-7ad2a2516774"><bond def="n" unique_id="etenpizwnsuc"><input type='range' min='1' max='7' value='3'><script data-therapy-rerun>(function(){"use strict";const currentScript=document.currentScript;let __invalidate;const invalidation=new Promise(function(resolve){__invalidate=resolve;});window.addEventListener('therapy:router:before-swap',function(){__invalidate();},{once:true});const getPublishedObject=window.__snapNoopPub;const html=window.__snapHtml,Generators=window.__snapGenerators;const __run=async function(){
+
+					const input_el = currentScript.previousElementSibling
+					const output_el = currentScript.nextElementSibling
+					const displays = ["2", "4", "8", "16", "32", "64", "128"]
+
+					let update_output = () => {
+						output_el.value = displays[input_el.valueAsNumber - 1]
+					}
+					
+					input_el.addEventListener("input", update_output)
+					// We also poll for changes because the `input_el.value` can change from the outside, e.g. https://github.com/JuliaPluto/PlutoUI.jl/issues/277
+					let id = setInterval(update_output, 200)
+					invalidation.then(() => {
+						clearInterval(id)
+						input_el.removeEventListener("input", update_output)
+					})
+					
+};window.__snapMountRun(currentScript,__run);})();</script><output style='
+						font-family: system-ui;
+						font-variant-numeric: tabular-nums;
+    					font-size: 15px;
+    					margin-left: 3px;
+    					transform: translateY(-4px);
+    					display: inline-block;'>8</output></bond></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/plain" id="out-28f315aa-cddc-4422-933b-019e06e97132"></pluto-output><pre class="pl-code"><code class="pl-jl">begin
+	t, w_eulero = curva(passo_eulero, n)
+	_, w_rk2 = curva(passo_heun, n)
+end;</code></pre></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-9c40b6a3-2d19-4a2f-8959-73f3d01efa94"></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-6a101e2d-1053-43ba-9853-8ace6ad5f017"><p style="font-family:'Source Serif 4',Georgia,serif;font-size:1.1rem">Errore massimo su [−1, 1] con h = 1/8: <strong style="color:#1d4a7a">Eulero 0.0939</strong>, <strong style="color:#c8102e">RK2 0.00396</strong>. RK2 sbaglia 24 volte meno.</p></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-df94d10f-9a78-4fab-baca-333f7b6466bf"><div class="markdown"><h2 id="Quanto-migliora-dimezzando-il-passo">Quanto migliora dimezzando il passo</h2>
+<p>L&#39;errore di un solo passo è <span class="tex">$O&#40;h^2&#41;$</span> per Eulero e <span class="tex">$O&#40;h^3&#41;$</span> per RK2. Per arrivare in fondo servono <span class="tex">$1/h$</span> passi, e gli errori si sommano: l&#39;errore globale è <span class="tex">$O&#40;h&#41;$</span> per Eulero e <span class="tex">$O&#40;h^2&#41;$</span> per RK2. In un grafico logaritmico sono due rette, di pendenza 1 e 2: a ogni dimezzamento del passo, Eulero sbaglia la metà e RK2 un quarto.</p>
+</div></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-5b3a5d82-f34d-46a6-b8cc-4237ef01cc65"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" style="max-width:100%;height:auto;font-family:'Source Serif 4',Georgia,serif" role="img"><text x="64" y="20" font-size="15" font-weight="700" fill="#1a1a1a">Errore globale in funzione del passo</text><rect x="64" y="34" width="560" height="320" fill="none" stroke="#1a1a1a" stroke-width="1.2"/><line x1="94.68315903479294" x2="94.68315903479294" y1="354" y2="359" stroke="#1a1a1a"/><text x="94.68315903479294" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="237.7816000453255" x2="237.7816000453255" y1="354" y2="359" stroke="#1a1a1a"/><text x="237.7816000453255" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="380.880041055858" x2="380.880041055858" y1="354" y2="359" stroke="#1a1a1a"/><text x="380.880041055858" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="523.9784820663906" x2="523.9784820663906" y1="354" y2="359" stroke="#1a1a1a"/><text x="523.9784820663906" y="374" font-size="12" text-anchor="middle" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="337.1714207627047" y2="337.1714207627047" stroke="#1a1a1a"/><text x="56" y="341.1714207627047" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-9</tspan></text><line x1="59" x2="64" y1="303.49253219797885" y2="303.49253219797885" stroke="#1a1a1a"/><text x="56" y="307.49253219797885" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-8</tspan></text><line x1="59" x2="64" y1="269.813643633253" y2="269.813643633253" stroke="#1a1a1a"/><text x="56" y="273.813643633253" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-7</tspan></text><line x1="59" x2="64" y1="236.1347550685271" y2="236.1347550685271" stroke="#1a1a1a"/><text x="56" y="240.1347550685271" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-6</tspan></text><line x1="59" x2="64" y1="202.45586650380122" y2="202.45586650380122" stroke="#1a1a1a"/><text x="56" y="206.45586650380122" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-5</tspan></text><line x1="59" x2="64" y1="168.77697793907535" y2="168.77697793907535" stroke="#1a1a1a"/><text x="56" y="172.77697793907535" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-4</tspan></text><line x1="59" x2="64" y1="135.09808937434948" y2="135.09808937434948" stroke="#1a1a1a"/><text x="56" y="139.09808937434948" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-3</tspan></text><line x1="59" x2="64" y1="101.41920080962359" y2="101.41920080962359" stroke="#1a1a1a"/><text x="56" y="105.41920080962359" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-2</tspan></text><line x1="59" x2="64" y1="67.74031224489772" y2="67.74031224489772" stroke="#1a1a1a"/><text x="56" y="71.74031224489772" font-size="12" text-anchor="end" fill="#1a1a1a">10<tspan dy="-6" font-size="10">-1</tspan></text><line x1="59" x2="64" y1="34.061423680171856" y2="34.061423680171856" stroke="#1a1a1a"/><text x="56" y="38.061423680171856" font-size="12" text-anchor="end" fill="#1a1a1a">1</text><text x="344.0" y="394" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">passo h</text><text transform="translate(14 194.0) rotate(-90)" font-size="13" font-style="italic" text-anchor="middle" fill="#1a1a1a">errore massimo</text><polyline fill="none" stroke="#1d4a7a" stroke-width="1.8" points="624.0,51.14285714285717 580.9230769230769,59.61672779915898 537.8461538461538,68.65324993971365 494.7692307692307,78.15931933263215 451.6923076923077,87.95929152237505 408.61538461538464,97.92262909054915 365.53846153846155,107.9719832551155 322.46153846153845,118.06546039045051 279.38461538461536,128.18128175430297 236.3076923076923,138.3083464392855 193.2307692307692,148.4410506525092 150.1538461538462,158.5765791048583 107.0769230769231,168.71352079701919 64.0,178.85116938710837 "/><line x1="76" x2="98" y1="46" y2="46" stroke="#1d4a7a" stroke-width="2.4"/><text x="104" y="50" font-size="12" fill="#1a1a1a">Eulero</text><polyline fill="none" stroke="#c8102e" stroke-width="1.8" points="624.0,77.5569465846325 580.9230769230769,95.83061827844017 537.8461538461538,114.98364718289844 494.7692307692307,134.67892223851206 451.6923076923077,154.66158028390575 408.61538461538464,174.79064309538438 365.53846153846155,194.9934023513366 322.46153846153845,215.23310922861862 279.38461538461536,235.49131168231338 236.3076923076923,255.75876687170918 193.2307692307692,276.03084994214265 150.1538461538462,296.30524671641246 107.0769230769231,316.58079579993813 64.0,336.85714285714283 "/><line x1="76" x2="98" y1="64" y2="64" stroke="#c8102e" stroke-width="2.4"/><text x="104" y="68" font-size="12" fill="#1a1a1a">RK2</text></svg></pluto-output></div>
+<div class="pl-cell"><pluto-output class="rich_output" data-mime="text/html" id="out-242a28ab-2789-4221-86d8-a97b17d112fa"><div class="markdown"><h2 id="Da-dove-viene">Da dove viene</h2>
+<p>È la versione per il blog dell&#39;elaborato d&#39;esame di <em>Metodi statistici e computazionali</em> &#40;Fisica, Università del Salento&#41;. L&#39;originale usa <code>StaticArrays</code>, <code>Plots</code>, più thread e confronta anche la precisione singola e doppia; qui il codice è riscritto in Julia puro e semplificato perché possa girare nel browser, compilato in WebAssembly con <a href="https://github.com/GroupTherapyOrg/Snapshot.jl">Snapshot.jl</a>.</p>
+</div></pluto-output></div>
+</main>
+<script id="snapshot-file-protocol-warning">
+(function () {
+  if (window.location.protocol !== "file:") return;
+  function showSnapshotFileWarning() {
+    if (document.getElementById("snapshot-file-protocol-warning-banner")) return;
+    var banner = document.createElement("div");
+    banner.id = "snapshot-file-protocol-warning-banner";
+    banner.setAttribute("role", "alert");
+    banner.style.cssText = "position:fixed;z-index:2147483647;left:16px;right:16px;top:16px;padding:16px 20px;border:2px solid #b45309;border-radius:12px;background:#fffbeb;color:#451a03;font:600 16px/1.45 system-ui,sans-serif;box-shadow:0 12px 35px #0003";
+    banner.textContent = "This directory-style Snapshot export was opened directly from disk, so the browser cannot load its neighboring WebAssembly assets. Export with single_file=true for one directly openable HTML file, or serve this export directory over HTTP.";
+    document.body.prepend(banner);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showSnapshotFileWarning, { once: true });
+  else showSnapshotFileWarning();
+})();
+</script><script data-therapy-rerun="blocking" src="eulero-rk2.islands/shim.js"></script>
+<script data-therapy-rerun>
+(function () {
+  const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  let waitTimer = null;
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+    if (waitTimer !== null) clearTimeout(waitTimer);
+  }, { once: true, signal: lifecycle.signal });
+  function findHolder(b) {
+    let el = b.firstElementChild;
+    while (el && (el.tagName === "STYLE" || el.tagName === "SCRIPT" || el.tagName === "LINK")) {
+      el = el.nextElementSibling;
+    }
+    return el;
+  }
+  function collectBonds() {
+    const vals = {};
+    root.querySelectorAll("bond[def]").forEach(function (b) {
+      const inputs = Array.from(b.querySelectorAll("input,select,textarea"));
+      const valueInputs = inputs.filter(function (inp) {
+        return inp.type !== "submit" && inp.type !== "reset";
+      });
+      const holder = findHolder(b);
+      if (!inputs.length) {
+        if (holder && holder.value !== undefined) vals[b.getAttribute("def")] = ArrayBuffer.isView(holder.value) ? Array.from(holder.value) : holder.value;
+        return;
+      }
+      function inputValue(inp) {
+        const t = inp.type;
+        // Match the shim's value_tree contract per input type: numbers as Number,
+        // empty/NaN numeric fields as undefined (deferring to group initial),
+        // checkbox as Boolean, and date/time inputs as {__pluto_date_ms: epochMs}.
+        if (t === "range" || t === "number") {
+          if (inp.value === "") return undefined;
+          const n = Number(inp.value);
+          return Number.isNaN(n) ? undefined : n;
+        }
+        else if (t === "button") {
+          const bh = findHolder(b);
+          return bh && bh.value !== undefined ? bh.value : 0;
+        }
+        else if (t === "checkbox") return inp.checked;
+        else if (t === "date" || t === "datetime-local" || t === "month" || t === "week" || t === "time")
+          return Number.isNaN(inp.valueAsNumber) ? undefined : { __pluto_date_ms: inp.valueAsNumber };
+        else if (inp instanceof HTMLSelectElement && inp.multiple)
+          return Array.from(inp.selectedOptions, function (o) { return o.value; });
+        return inp.value;
+      }
+      function collapseRadios(list) {
+        const fields = [];
+        const radioByName = new Map();
+        for (let i = 0; i < list.length; i++) {
+          const inp = list[i];
+          if (inp.type === "radio") {
+            const gname = inp.name || "__anon_radio";
+            let grp = radioByName.get(gname);
+            if (!grp) {
+              grp = { isRadioGroup: true, inputs: [] };
+              radioByName.set(gname, grp);
+              fields.push(grp);
+            }
+            grp.inputs.push(inp);
+          } else {
+            fields.push({ isRadioGroup: false, input: inp });
+          }
+        }
+        return fields;
+      }
+      function fieldValue(f) {
+        if (f.isRadioGroup) {
+          const checked = f.inputs.find(function (inp) { return inp.checked; });
+          return checked ? checked.value : f.inputs[0].value;
+        }
+        return inputValue(f.input);
+      }
+      const holderIsInput = holder && holder.matches("input,select,textarea,button");
+      const holderVal = holder && !holderIsInput && holder.value !== undefined
+        ? (ArrayBuffer.isView(holder.value) ? Array.from(holder.value) : holder.value)
+        : undefined;
+      if (holderVal !== undefined) {
+        vals[b.getAttribute("def")] = holderVal;
+      } else {
+        const fields = collapseRadios(valueInputs);
+        vals[b.getAttribute("def")] = fields.length === 1 ? fieldValue(fields[0]) : fields.map(fieldValue);
+      }
+    });
+    return vals;
+  }
+  function activeRenderAll() {
+    return (root !== document && root.__pi_renderAll) || window.__pi_renderAll;
+  }
+  async function rerender(dirtyBond) {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    var fn = activeRenderAll();
+    if (fn) { try { await fn(collectBonds(), dirtyBond || null); } catch (e) { console.warn(e); } }
+  }
+  let pendingBond = null;
+  let microtaskQueued = false;
+  function scheduleRerender(bond) {
+    const def = bond ? bond.getAttribute("def") : null;
+    if (def) pendingBond = def;
+    if (microtaskQueued) return;
+    microtaskQueued = true;
+    queueMicrotask(function () {
+      const dirty = pendingBond;
+      pendingBond = null;
+      microtaskQueued = false;
+      rerender(dirty);
+    });
+  }
+  document.addEventListener("input", function (e) {
+    var bond = e.target.closest && e.target.closest("bond[def]");
+    if (bond && root.contains(bond)) scheduleRerender(bond);
+  }, { capture: true, signal: lifecycle.signal });
+  document.addEventListener("change", function (e) {
+    var bond = e.target.closest && e.target.closest("bond[def]");
+    if (bond && root.contains(bond)) scheduleRerender(bond);
+  }, { capture: true, signal: lifecycle.signal });
+  // Pluto's Button dispatches a non-bubbling `input` event on its wrapper and
+  // stops click propagation at the button. Capture the click on <button> or
+  // <input type="button"> and schedule via queueMicrotask after widget handlers run.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest('bond[def] input[type="button"], bond[def] button');
+    if (btn && btn.type !== "submit" && btn.type !== "reset") {
+      var bond = btn.closest("bond[def]");
+      if (bond && root.contains(bond)) scheduleRerender(bond);
+    }
+  }, { capture: true, signal: lifecycle.signal });
+  (function wait() {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    activeRenderAll() ? rerender(null) : (waitTimer = setTimeout(wait, 50));
+  })();
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+  const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  let waitTimer = null;
+  let observer = null;
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+    if (waitTimer !== null) clearTimeout(waitTimer);
+    if (observer) observer.disconnect();
+  }, { once: true, signal: lifecycle.signal });
+  function render() { root.querySelectorAll(".tex").forEach(function (s) {
+    if (s.dataset.r || s.querySelector('.katex')) { s.dataset.r = '1'; return; }
+    var t = s.textContent.trim();
+    var disp = t.indexOf("$$") === 0;
+    t = t.replace(/^\$\$?/, "").replace(/\$\$?$/, "");
+    try { katex.render(t, s, { displayMode: disp, throwOnError: false }); s.dataset.r = "1"; } catch (e) {}
+  }); }
+  (function wait() {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    window.katex ? render() : (waitTimer = setTimeout(wait, 80));
+  })();
+  observer = new MutationObserver(function () { window.katex && render(); });
+  observer.observe(root, { childList: true, subtree: true });
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+  const script = document.currentScript;
+  const root = (script && script.closest(".snap-notebook")) || document;
+  const lifecycle = new AbortController();
+  window.addEventListener("therapy:router:before-swap", function () {
+    lifecycle.abort();
+  }, { once: true, signal: lifecycle.signal });
+  Promise.all([
+    import("https://esm.sh/@plutojl/lezer-julia@1.2.0?deps=@lezer/common@1.5.2,@lezer/highlight@1.2.3"),
+    import("https://esm.sh/@lezer/highlight@1.2.3?deps=@lezer/common@1.5.2"),
+    import("https://esm.sh/@lezer/common@1.5.2")
+  ]).then(function (modules) {
+    if (lifecycle.signal.aborted || !root.isConnected) return;
+    const parser = modules[0].parser;
+    const highlightTree = modules[1].highlightTree;
+    const classHighlighter = modules[1].classHighlighter;
+    const parseMixed = modules[2].parseMixed;
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Pluto's editor uses parseMixed so a Julia tagged/call string can be parsed by
+// the language it contains. Keep that proven AST/range approach here: HTML tags,
+// <script> JavaScript, and <style> CSS are highlighted without ever executing the
+// source. Plain triple strings remain Julia strings.
+    function htmlTag(node, read) {
+  if (node.name !== "NsStringLiteral" && node.name !== "StringLiteral") return "";
+  if (node.name === "NsStringLiteral" && node.firstChild)
+    return read(node.firstChild.from, node.firstChild.to);
+  const args = node.parent;
+  const owner = args && args.name === "Arguments" ? args.parent : null;
+  if (owner && owner.name === "CallExpression" && owner.firstChild)
+    return read(owner.firstChild.from, owner.firstChild.to);
+  if (owner && owner.name === "MacrocallExpression") {
+    const macro = owner.getChild("MacroIdentifier");
+    if (macro) return read(macro.from, macro.to);
+  }
+  return "";
+    }
+    const isHtmlTag = tag => tag === "html" || tag === "@htl" || tag === "HTML" || tag === "Base.HTML";
+    function containsEmbeddedHtml(tree, code) {
+  const cursor = tree.cursor();
+  do {
+    if (isHtmlTag(htmlTag(cursor.node, (from, to) => code.slice(from, to)))) return true;
+  } while (cursor.next());
+  return false;
+    }
+    let mixedParserPromise;
+    function loadMixedParser() {
+  return mixedParserPromise ||= import("https://esm.sh/@codemirror/lang-html@6.4.11?deps=@lezer/common@1.5.2,@lezer/highlight@1.2.3").then(({ htmlLanguage }) =>
+    parser.configure({ wrap: parseMixed((cursor, input) => {
+  const node = cursor.node;
+  const tag = htmlTag(node, (from, to) => input.read(from, to));
+  if (!isHtmlTag(tag)) return null;
+  const firstDelimiter = node.getChild('"'.repeat(3)) || node.getChild('"');
+  const lastDelimiter = node.lastChild;
+  if (!firstDelimiter || !lastDelimiter) return null;
+  const from = firstDelimiter.to, to = Math.min(lastDelimiter.from, input.length);
+  if (from >= to) return null;
+  const overlay = [];
+  let start = from;
+  if (node.firstChild) {
+    const child = node.firstChild.cursor();
+    do {
+      if (start < child.from) overlay.push({ from: start, to: child.from });
+      start = child.to;
+    } while (child.nextSibling());
+  }
+  if (start < to) overlay.push({ from: start, to });
+  return { parser: htmlLanguage.parser, overlay };
+    }) })
+  );
+    }
+    async function hl(code) {
+  const juliaTree = parser.parse(code);
+  const tree = containsEmbeddedHtml(juliaTree, code) ? (await loadMixedParser()).parse(code) : juliaTree;
+  let out = "", pos = 0;
+  highlightTree(tree, classHighlighter, (from, to, cls) => {
+    if (from > pos) out += esc(code.slice(pos, from));
+    out += '<span class="' + cls + '">' + esc(code.slice(from, to)) + '</span>'; pos = to;
+  });
+  out += esc(code.slice(pos)); return out;
+    }
+    root.querySelectorAll("code.pl-jl:not([data-snapshot-highlighted])").forEach(async el => {
+      if (lifecycle.signal.aborted || !el.isConnected) return;
+      try {
+        el.innerHTML = await hl(el.textContent);
+        if (!lifecycle.signal.aborted && el.isConnected) el.dataset.snapshotHighlighted = "1";
+      } catch (e) { if (!lifecycle.signal.aborted) console.warn("pl-hl", e); }
+    });
+  }).catch(function (e) {
+    if (!lifecycle.signal.aborted) console.warn("pl-hl", e);
+  });
+})();
+</script>
+
+<script data-therapy-rerun>
+(function () {
+const root = (document.currentScript && document.currentScript.closest(".snap-notebook")) || document;
+const lifecycle = new AbortController();
+window.addEventListener("therapy:router:before-swap", function () { lifecycle.abort(); },
+  { once: true, signal: lifecycle.signal });
+document.addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var pre = e.target.closest("pluto-tree > pluto-tree-prefix");
+  if (pre && root.contains(pre) && pre.parentElement) pre.parentElement.classList.toggle("collapsed");
+}, { signal: lifecycle.signal });
+})();
+</script>
+
+</body>
+</html>

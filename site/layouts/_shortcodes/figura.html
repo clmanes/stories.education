@@ -1,8 +1,19 @@
-{{- /* Figura al tratto, nel margine destro sugli schermi larghi.
-  Uso: {{< figura src="disegno.svg" alt="Descrizione" caption="Fig. 1 — …" >}} */ -}}
+{{- /* Figura. Di default sta nel margine destro sugli schermi larghi.
+  larga="colonna": occupa la colonna di lettura; larga="pagina": tutta la pagina.
+  Uso: {{< figura src="disegno.svg" alt="Descrizione" caption="Fig. 1 — …" larga="colonna" >}} */ -}}
 {{- $src := .Get "src" -}}
-{{- with .Page.Resources.Get $src }}{{ $src = .RelPermalink }}{{ end -}}
-<figure class="figure">
-  <img src="{{ $src }}" alt="{{ .Get "alt" }}"{{ with .Get "width" }} width="{{ . }}"{{ end }}{{ with .Get "height" }} height="{{ . }}"{{ end }} loading="lazy">
+{{- $w := .Get "width" }}{{ $h := .Get "height" -}}
+{{- with .Page.Resources.Get $src -}}
+  {{- if in (slice "image/png" "image/jpeg") .MediaType.Type -}}
+    {{- $img := . -}}
+    {{- if gt .Width 1600 }}{{ $img = .Resize "1600x webp q85" }}{{ else }}{{ $img = .Process "webp q85" }}{{ end -}}
+    {{- $src = $img.RelPermalink }}{{ $w = $img.Width }}{{ $h = $img.Height -}}
+  {{- else -}}
+    {{- $src = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- $larga := .Get "larga" -}}
+<figure class="figure{{ with $larga }} figure--{{ . }}{{ end }}">
+  <img src="{{ $src }}" alt="{{ .Get "alt" }}"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">
   {{ with .Get "caption" }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
 </figure>
