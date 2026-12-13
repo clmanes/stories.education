@@ -1,0 +1,2 @@
+{{- /* Restituisce la pagina autore nella lingua corrente (front matter `authorPage: true`). */ -}}
+{{- return index (where site.Pages "Params.authorpage" true) 0 -}}

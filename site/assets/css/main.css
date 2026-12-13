@@ -72,7 +72,8 @@ img { max-width: 100%; height: auto; }
 }
 .masthead::after { content: ""; flex-basis: 100%; border-bottom: 4px double var(--rule); }
 .wordmark { font-family: var(--serif); font-weight: 800; font-size: clamp(1.75rem, 3.2vw, 2.5rem); letter-spacing: -.01em; line-height: 1; text-decoration: none; }
-.masthead .wordmark { padding-bottom: .35rem; }
+.masthead .wordmark { display: inline-flex; align-items: flex-end; gap: .3em; padding-bottom: .35rem; }
+.masthead .mark { width: .78em; height: .78em; flex: none; margin-bottom: .02em; color: var(--ink); }
 .masthead nav { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); padding-bottom: .45rem; }
 .masthead nav a, .byline, .pager, .tags, .terms .count, .code figcaption, .related > h2, .colophon {
   font-family: var(--label);
@@ -102,6 +103,7 @@ h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.1; text-wrap: balance
 .byline > :not(:last-child)::after { content: "·"; margin-inline: .6em; color: var(--ink-2); }
 .byline a { color: var(--red); text-decoration: none; }
 .byline a:hover { text-decoration: underline; }
+.byline .author { color: var(--ink); font-weight: 600; }
 .byline .draft { color: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 
 /* Colonna di lettura */

@@ -48,6 +48,8 @@ enableGitInfo = true
 
 [params]
   description = "Scienza, tecnologia, ingegneria, arte e matematica, con esempi in Julia."
+  [params.author]
+    name = "Cosimo Luigi Manes"
 
 [languages]
   [languages.it]

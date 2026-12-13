@@ -1,4 +1,6 @@
+{{ $authorName := .Params.author | default site.Params.author.name }}
 <p class="byline">
+  {{ with $authorName }}<span>{{ T "by" }} {{ with partial "author-page.html" $ }}<a class="author" href="{{ .RelPermalink }}" rel="author">{{ $authorName }}</a>{{ else }}{{ $authorName }}{{ end }}</span>{{ end }}
   <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_long" }}</time>
   <span>{{ T "minRead" (dict "Count" .ReadingTime) }}</span>
   {{ with .GetTerms "discipline" }}

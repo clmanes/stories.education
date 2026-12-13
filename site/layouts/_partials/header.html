@@ -1,5 +1,5 @@
 <header class="masthead">
-  <a class="wordmark" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+  <a class="wordmark" href="{{ site.Home.RelPermalink }}">{{ partial "logo-mark.html" . }}{{ site.Title }}</a>
   <nav aria-label="{{ T "navigation" }}">
     {{ $cur := . }}
     {{ range slice "/posts" "/discipline" "/tags" }}

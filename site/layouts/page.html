@@ -3,7 +3,7 @@
   <header class="column-head">
     <h1>{{ .Title }}</h1>
     {{ with .Description }}<p class="standfirst">{{ . }}</p>{{ end }}
-    {{ partial "meta.html" . }}
+    {{ if eq .Section "posts" }}{{ partial "meta.html" . }}{{ end }}
   </header>
   <div class="prose">
     {{ .Content }}
@@ -12,10 +12,11 @@
   <p class="tags">{{ range . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
   {{ end }}
 </article>
-{{ with site.RegularPages.Related . | first 3 }}
+{{ if eq .Section "posts" }}{{ with site.RegularPages.Related . | first 3 }}
 <aside class="related" aria-labelledby="leggi-anche">
   <h2 id="leggi-anche">{{ T "related" }}</h2>
   {{ partial "post-list.html" . }}
 </aside>
+{{ end }}
 {{ end }}
 {{ end }}

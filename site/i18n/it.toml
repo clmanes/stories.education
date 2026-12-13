@@ -1,3 +1,4 @@
+by = "di"
 tagline = "Divulgazione STEAM con esempi in Julia"
 notFoundTitle = "Pagina non trovata"
 notFoundText = "Questo indirizzo non porta da nessuna parte: forse il post ha cambiato nome, o c'è un errore nel link."
