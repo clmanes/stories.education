@@ -47,7 +47,7 @@ enableGitInfo = true
     unsafe = false
 
 [params]
-  description = "Scienza, tecnologia, ingegneria, arte e matematica, con esempi in Julia."
+  description = "Scienza e matematica raccontate un passo alla volta, con codice Julia da eseguire nel browser."
   [params.author]
     name = "Cosimo Luigi Manes"
 
@@ -69,6 +69,6 @@ enableGitInfo = true
     weight = 2
     contentDir = "content/en"
     [languages.en.params]
-      description = "Science, technology, engineering, arts and maths, with examples in Julia."
+      description = "Science and mathematics explained one step at a time, with Julia code you can run in the browser."
     [languages.en.permalinks.page]
       posts = "/post/:contentbasename/"

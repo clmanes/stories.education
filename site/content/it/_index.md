@@ -1,4 +1,4 @@
 ---
 title: "stories.education"
-description: "Scienza, tecnologia, ingegneria, arte e matematica, con esempi in Julia."
+description: "Scienza e matematica raccontate un passo alla volta, con codice Julia da eseguire nel browser."
 ---
