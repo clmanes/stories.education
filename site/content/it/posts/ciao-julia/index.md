@@ -1,7 +1,6 @@
 ---
 title: "Ciao, Julia"
 date: 2026-12-13T00:30:00+01:00
-draft: true
 description: "Quanti punti a caso servono per indovinare π? Un esperimento da fare in un minuto, con poche righe di codice."
 discipline: [matematica, tecnologia]
 tags: [julia, probabilità]
