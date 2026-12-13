@@ -6,6 +6,7 @@ discipline: [matematica, scienza, tecnologia]
 tags: [julia, equazioni differenziali, metodi numerici, pluto]
 math: true
 aliases: [/post/ciao-julia/]
+translationKey: julia-eulero-rk2
 image: soluzione.png
 imageAlt: "Soluzione numerica di un'equazione differenziale con i metodi di Eulero e RK2, confrontata con la soluzione esatta."
 ---
