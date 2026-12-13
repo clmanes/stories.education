@@ -273,7 +273,7 @@ The first letter of each post: 4.6em, 700, red, floated over about three lines.
 
 ## Logo
 
-`static/logo.svg` is the full logo: the mark (a square in ink with a red quarter arc, one red point inside and one ink point outside, the Monte Carlo figure reduced to a sign) followed by the wordmark "stories.education" in Source Serif 4 800, converted to outlines and kerned. The mark alone is `static/favicon.svg`, and `layouts/_partials/logo-mark.html` inlines it in the masthead at 0.78em before the text wordmark (`currentColor` for the ink parts). The wordmark in the masthead stays live text.
+`static/logo.svg` is the full logo: the mark (a square in ink with a red quarter arc, one red point inside and one ink point outside, the Monte Carlo figure reduced to a sign; the arc is centred on the bottom-right corner, so the red point sits towards that corner and the ink point in the top-left one, each clear of the stroke) followed by the wordmark "stories.education" in Source Serif 4 800, converted to outlines and kerned. The mark alone is `static/favicon.svg`, and `layouts/_partials/logo-mark.html` inlines it in the masthead at 0.78em before the text wordmark (`currentColor` for the ink parts). The wordmark in the masthead stays live text.
 
 ### Column name
 
