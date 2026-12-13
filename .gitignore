@@ -6,3 +6,4 @@ site/.hugo_build.lock
 site/.impeccable/mocks/
 site/.impeccable/review/
 site/.impeccable/config.local.json
+notebook/figure/output/
