@@ -77,7 +77,7 @@ $$
 \end{aligned}
 $$
 
-For a linear system with constant coefficients, all RK2 methods yield the same step matrix, \(I + hA + \tfrac{h^2}{2}A^2\): the Taylor expansion of \(e^{hA}\) truncated at second order. The code mirrors the formulas line by line (identifiers are in Italian: *passo* means step):
+For a linear system with constant coefficients, all RK2 methods yield the same step matrix, \(I + hA + \tfrac{h^2}{2}A^2\): the Taylor expansion of \(e^{hA}\) truncated at second order. The code mirrors the formulas line by line (identifiers in the original project are in Italian: *passo* means step):
 
 ```julia
 passo_eulero(t, 𝐲, h) = 𝐲 + h * 𝐅(t, 𝐲)
@@ -147,8 +147,8 @@ FP = usa_fp32 ? Float32 : Float64
 
 ## The executable notebook
 
-For the blog I prepared a reduced version of the project: the same problem, rewritten in Julia without external dependencies and with SVG plots, compiled to WebAssembly with [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl). The notebook runs entirely in the browser, with no Julia installation: as the number of steps changes, the solution plot and the errors are recomputed. The notebook text is in Italian.
+For the blog I prepared a reduced version of the project: the same problem, rewritten in Julia without external dependencies and with SVG plots, compiled to WebAssembly with [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl). The notebook runs entirely in the browser, with no Julia installation: as the number of steps changes, the solution plot and the errors are recomputed.
 
 {{< sfida >}}
-[**Open the interactive notebook**](/notebook/eulero-rk2/). Find the smallest number of steps for which the global error of RK2 drops below \(10^{-3}\). Then check that Euler's method does not reach this threshold within the range offered by the slider, and estimate, from the order of the method, how many steps it would need.
+[**Open the interactive notebook**](/notebook/euler-rk2/). Find the smallest number of steps for which the global error of RK2 drops below \(10^{-3}\). Then check that Euler's method does not reach this threshold within the range offered by the slider, and estimate, from the order of the method, how many steps it would need.
 {{< /sfida >}}

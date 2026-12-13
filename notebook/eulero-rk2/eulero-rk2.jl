@@ -298,7 +298,7 @@ end
 md"""
 ## Nota
 
-Versione ridotta dell'elaborato d'esame di *Metodi statistici e computazionali* (corso di laurea in Fisica, Università del Salento). L'elaborato originale impiega `StaticArrays`, `Plots` e il calcolo multithread, e analizza anche l'errore di arrotondamento in precisione singola e doppia. Questa versione usa solo Julia di base e grafici SVG, così da poter essere compilata in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl).
+Versione ridotta dell'elaborato d'esame di *Metodi statistici e computazionali* (corso di laurea in Fisica, Università del Salento). L'elaborato originale impiega `StaticArrays`, `Plots` e il calcolo multithread, e analizza anche l'errore di arrotondamento in precisione singola e doppia. Questa versione usa solo Julia di base e grafici SVG, così da poter essere compilata in WebAssembly con [Snapshot.jl](https://github.com/GroupTherapyOrg/Snapshot.jl). È disponibile anche una [versione in inglese](https://stories.education/notebook/euler-rk2/).
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
