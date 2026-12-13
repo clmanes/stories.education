@@ -5,6 +5,13 @@ defaultContentLanguage = "it"
 defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
 summaryLength = 40
+enableGitInfo = true
+
+[frontmatter]
+  lastmod = [":git", "lastmod", "date"]
+
+[sitemap]
+  changeFreq = "weekly"
 
 [pagination]
   pagerSize = 10

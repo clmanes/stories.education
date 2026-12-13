@@ -1,0 +1,18 @@
+{{ define "main" }}
+<header class="list-head">
+  <h1>{{ T "notFoundTitle" }}</h1>
+  <p class="standfirst">{{ T "notFoundText" }}</p>
+</header>
+<p class="notfound-actions">
+  <a href="{{ site.Home.RelPermalink }}">{{ T "notFoundHome" }}</a>
+  {{ range where site.Sites "Language.Lang" "ne" site.Language.Lang }}
+  <a href="{{ .Home.RelPermalink }}" lang="{{ .Language.LanguageCode }}">{{ .Language.LanguageName }}</a>
+  {{ end }}
+</p>
+{{ with first 3 (where site.RegularPages "Section" "posts") }}
+<aside class="related" aria-labelledby="ultimi">
+  <h2 id="ultimi">{{ T "latest" }}</h2>
+  {{ partial "post-list.html" . }}
+</aside>
+{{ end }}
+{{ end }}
